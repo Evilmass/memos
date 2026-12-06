@@ -3,15 +3,18 @@
 FROM --platform=$BUILDPLATFORM node:24-alpine AS frontend
 WORKDIR /frontend-build
 
+ENV CI=true \
+    pnpm_config_store_dir=/pnpm/store
+
 ARG NPM_REGISTRY=""
 RUN if [ -n "${NPM_REGISTRY}" ]; then npm config set registry "${NPM_REGISTRY}"; fi && \
     npm install -g pnpm@11.0.1 && \
     if [ -n "${NPM_REGISTRY}" ]; then pnpm config set registry "${NPM_REGISTRY}"; fi
 
-COPY web/package.json web/pnpm-lock.yaml ./web/
+COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml ./web/
 WORKDIR /frontend-build/web
 RUN --mount=type=cache,target=/pnpm/store \
-    pnpm install --frozen-lockfile --store-dir /pnpm/store
+    pnpm install --frozen-lockfile
 
 COPY web/ ./
 RUN pnpm release
