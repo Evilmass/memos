@@ -1,0 +1,41 @@
+# BuildKit ignore rules for the root source-build Dockerfile.
+# Keeps /web/ in the build context so the frontend stage can run `pnpm release`,
+# while excluding local dependencies, build outputs, runtime data, and VCS metadata.
+
+# Build and local output
+/build/
+/bin/
+/tmp/
+/data/
+/memos
+/memos.exe
+coverage.out
+/.pnpm-store/
+/.worktrees/
+
+# Frontend local caches and generated artifacts
+/web/node_modules/
+/web/dist/
+/web/coverage/
+/web/test-results/
+/web/playwright-report/
+/server/frontend/dist/
+
+# Not needed for source build
+/docs/
+/.github/
+/.agents/
+*.md
+/.gitignore
+/.dockerignore
+/Dockerfile.dockerignore
+/.golangci.yaml
+
+# Local metadata and secrets
+/.git/
+/.env
+/.env.*
+/.idea/
+/.vscode/
+/.claude/
+**/.DS_Store

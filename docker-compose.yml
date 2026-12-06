@@ -1,0 +1,32 @@
+services:
+  memos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: ${MEMOS_VERSION:-}
+        COMMIT: ${MEMOS_COMMIT:-unknown}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        GOPROXY: ${GOPROXY:-}
+    image: memos:local
+    container_name: memos
+    restart: unless-stopped
+    ports:
+      - "${MEMOS_HOST_PORT:-5230}:5230"
+    volumes:
+      - "${MEMOS_DATA_DIR:-./data}:/var/opt/memos"
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      MEMOS_PORT: "5230"
+      MEMOS_DRIVER: sqlite
+      MEMOS_INSTANCE_URL: ${MEMOS_INSTANCE_URL:-}
+      MEMOS_LOG_LEVEL: ${MEMOS_LOG_LEVEL:-info}
+      MEMOS_TRUSTED_PROXIES: ${MEMOS_TRUSTED_PROXIES:-private}
+      MEMOS_UID: ${MEMOS_UID:-10001}
+      MEMOS_GID: ${MEMOS_GID:-10001}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:$${MEMOS_PORT:-5230}/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
