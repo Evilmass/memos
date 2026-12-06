@@ -1,6 +1,6 @@
 import { Button } from "@usememos/ui";
 import { EyeIcon } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import ClampedSection from "@/components/ClampedSection";
 import { MemoEditor } from "@/components/MemoEditor/MemoEditor";
 import { AttachmentGallery, MemoMetadataRows } from "@/components/MemoMetadata";
@@ -10,9 +10,11 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
 import { filterInlineManagedAttachments } from "@/utils/managed-attachment";
+import { buildAttachmentVisualItems, type PreviewMediaItem } from "@/utils/media-item";
 import { canManageMemo } from "@/utils/user";
 import { MemoReactionListView } from "../../MemoReactionListView";
 import { useMemoHandlers } from "../hooks";
+import { collectInlinePreviewItems, mergePreviewItems } from "../hooks/useMemoHandlers";
 import { useMemoViewContext } from "../MemoViewContext";
 import type { MemoBodyProps } from "../types";
 import { CreatorDisplay } from "./MemoHeader";
@@ -44,8 +46,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
     toggleBlurVisibility,
   } = useMemoViewContext();
 
-  const { handleMemoContentClick, handleMemoContentDoubleClick } = useMemoHandlers({ readonly, openEditor, openPreview });
-
+  const bodyRef = useRef<HTMLDivElement>(null);
   const referencedMemos = memo.relations.filter(isReferenceRelation);
   const hasText = memo.content.trim() !== "";
   const currentUser = useCurrentUser();
@@ -55,6 +56,33 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
     [memo.content, memo.attachments],
   );
   const { visual, audio, docs } = useMemo(() => separateAttachments(attachmentOnlyItems), [attachmentOnlyItems]);
+  const galleryPreviewItems = useMemo(() => buildAttachmentVisualItems(visual).map((item) => item.previewItem), [visual]);
+
+  const { handleMemoContentClick, handleMemoContentDoubleClick } = useMemoHandlers({
+    readonly,
+    openEditor,
+    openPreview,
+    attachments: memo.attachments,
+    galleryPreviewItems,
+  });
+
+  const handleGalleryPreview = useCallback(
+    (galleryItems: PreviewMediaItem[], index: number) => {
+      const contentRoot = bodyRef.current?.querySelector("[data-memo-content]");
+      if (contentRoot) {
+        const inlineItems = collectInlinePreviewItems(contentRoot, memo.attachments);
+        if (inlineItems.length > 0) {
+          const allItems = mergePreviewItems(inlineItems, galleryItems);
+          const clickedItem = galleryItems[index];
+          const resolvedIndex = clickedItem ? allItems.findIndex((item) => item.id === clickedItem.id) : -1;
+          openPreview(allItems, resolvedIndex >= 0 ? resolvedIndex : inlineItems.length + index);
+          return;
+        }
+      }
+      openPreview(galleryItems, index);
+    },
+    [memo.attachments, openPreview],
+  );
 
   // Editing takes the body's place inside the card's own frame: the session brings its
   // attachments, metadata and toolbar, so the read-only rows and reactions step aside.
@@ -79,7 +107,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
 
   return (
     <div className="w-full flex flex-col justify-start items-start gap-2">
-      <div data-slot="memo-body" className="relative w-full">
+      <div ref={bodyRef} data-slot="memo-body" className="relative w-full">
         <div
           className={cn(
             "w-full flex flex-col justify-start items-start gap-2",
@@ -101,7 +129,7 @@ const MemoBody: React.FC<MemoBodyProps> = ({ compact, showCreator }) => {
             )}
             <AttachmentGallery
               visual={visual}
-              onImagePreview={openPreview}
+              onImagePreview={handleGalleryPreview}
               drawings={{ memo, canEdit: !readonly && canManageMemo(memo, currentUser) }}
             />
             <MemoMetadataRows

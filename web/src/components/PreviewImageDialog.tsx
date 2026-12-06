@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { DrawingViewer, isDrawingFilename } from "@/components/DrawingSheet";
 import MediaMetadataDetails from "@/components/MediaMetadataDetails";
 import MotionPhotoPreview from "@/components/MotionPhotoPreview";
+import { useHistoryBackDismiss } from "@/hooks/useHistoryBackDismiss";
 import useMediaQuery from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
@@ -27,6 +28,11 @@ const ZOOM_STEP = 0.2;
 const DOUBLE_TAP_ZOOM = 2;
 const SWIPE_THRESHOLD = 60;
 const SWIPE_DIRECTION_RATIO = 1.5;
+const SWIPE_EDGE_RESISTANCE = 0.25;
+const SWIPE_CLICK_SUPPRESS_DISTANCE = 6;
+
+const isInteractivePreviewTarget = (target: EventTarget | null): boolean =>
+  target instanceof Element && Boolean(target.closest('video, button, [role="button"], a, input, select, textarea'));
 
 const clampZoom = (scale: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, scale));
 
@@ -66,6 +72,7 @@ interface SwipeGesture {
   pointerId: number;
   startX: number;
   startY: number;
+  moved: boolean;
 }
 
 const distanceBetween = (first: { x: number; y: number }, second: { x: number; y: number }) =>
@@ -87,6 +94,8 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
   const panDragRef = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const pinchRef = useRef<PinchGesture | null>(null);
   const swipeRef = useRef<SwipeGesture | null>(null);
+  const swipeTargetRef = useRef<HTMLElement | null>(null);
+  const suppressBackdropClickRef = useRef(false);
   const previewItems = useMemo(
     () => items ?? imgUrls.map((url) => ({ id: url, kind: "image" as const, sourceUrl: url, posterUrl: url, filename: "Image" })),
     [imgUrls, items],
@@ -97,6 +106,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
       setCurrentIndex(initialIndex);
       setShowDetails(false);
     }
+    suppressBackdropClickRef.current = false;
   }, [initialIndex, open]);
 
   const itemCount = previewItems.length;
@@ -122,13 +132,18 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
 
   useEffect(() => {
     const drag = panDragRef.current;
-    if (drag && imageRef.current?.hasPointerCapture(drag.pointerId)) {
+    if (drag && imageRef.current?.hasPointerCapture?.(drag.pointerId)) {
       imageRef.current.releasePointerCapture(drag.pointerId);
+    }
+    const swipe = swipeRef.current;
+    if (swipe && swipeTargetRef.current?.hasPointerCapture?.(swipe.pointerId)) {
+      swipeTargetRef.current.releasePointerCapture(swipe.pointerId);
     }
     panDragRef.current = null;
     pointersRef.current.clear();
     pinchRef.current = null;
     swipeRef.current = null;
+    swipeTargetRef.current = null;
     setZoomScale(MIN_ZOOM);
     setAnnotation(undefined);
     setPanOffset(NO_PAN);
@@ -151,7 +166,12 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     });
   }, [zoomScale]);
 
-  const handleClose = () => onOpenChange(false);
+  const handleBackDismiss = () => onOpenChange(false);
+  const releaseBackGuard = useHistoryBackDismiss(open && itemCount > 0, handleBackDismiss);
+  const handleClose = () => {
+    releaseBackGuard();
+    onOpenChange(false);
+  };
   const handlePrevious = () => {
     setCurrentIndex((prev) => Math.max(prev - 1, 0));
   };
@@ -208,6 +228,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     };
     panDragRef.current = null;
     swipeRef.current = null;
+    swipeTargetRef.current = null;
     setSwipeOffset(0);
     setIsInteracting(true);
   };
@@ -236,19 +257,40 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     setZoomScale(nextScale);
   };
 
+  const applySwipeOffset = (rawDeltaX: number) => {
+    const dampedDeltaX = (rawDeltaX > 0 && !canGoPrevious) || (rawDeltaX < 0 && !canGoNext) ? rawDeltaX * SWIPE_EDGE_RESISTANCE : rawDeltaX;
+    setSwipeOffset(dampedDeltaX);
+  };
+
+  const commitSwipe = (swipe: SwipeGesture, clientX: number, clientY: number, cancelled: boolean) => {
+    if (!cancelled) {
+      const deltaX = clientX - swipe.startX;
+      const deltaY = clientY - swipe.startY;
+      if (Math.abs(deltaX) > SWIPE_THRESHOLD && Math.abs(deltaX) > Math.abs(deltaY) * SWIPE_DIRECTION_RATIO) {
+        if (deltaX < 0) {
+          handleNext();
+        } else {
+          handlePrevious();
+        }
+      }
+    }
+  };
+
   const handlePointerDown = (event: React.PointerEvent<HTMLImageElement>) => {
     if (event.button !== 0) {
       return;
     }
     event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointersRef.current.size >= 2) {
       startPinch();
     } else if (isZoomed) {
       startPan(event.pointerId, { x: event.clientX, y: event.clientY });
-    } else if (hasMultiple) {
-      swipeRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY };
+    } else if (hasMultiple && !showDetails) {
+      swipeRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+      swipeTargetRef.current = event.currentTarget;
     }
   };
 
@@ -257,6 +299,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     if (!pointers.has(event.pointerId)) {
       return;
     }
+    event.stopPropagation();
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size >= 2 && pinchRef.current) {
       updatePinch();
@@ -264,7 +307,12 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     }
     const swipe = swipeRef.current;
     if (swipe && swipe.pointerId === event.pointerId) {
-      setSwipeOffset(event.clientX - swipe.startX);
+      const rawDeltaX = event.clientX - swipe.startX;
+      const deltaY = event.clientY - swipe.startY;
+      if (!swipe.moved && Math.hypot(rawDeltaX, deltaY) > SWIPE_CLICK_SUPPRESS_DISTANCE) {
+        swipe.moved = true;
+      }
+      applySwipeOffset(rawDeltaX);
       setIsInteracting(true);
       return;
     }
@@ -281,7 +329,8 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     if (!pointers.has(event.pointerId)) {
       return;
     }
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+    event.stopPropagation();
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
     pointers.delete(event.pointerId);
@@ -307,22 +356,60 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     }
     if (pointers.size === 0) {
       const swipe = swipeRef.current;
-      if (!cancelled && swipe && swipe.pointerId === event.pointerId) {
-        const deltaX = event.clientX - swipe.startX;
-        const deltaY = event.clientY - swipe.startY;
-        if (Math.abs(deltaX) > SWIPE_THRESHOLD && Math.abs(deltaX) > Math.abs(deltaY) * SWIPE_DIRECTION_RATIO) {
-          if (deltaX < 0) {
-            handleNext();
-          } else {
-            handlePrevious();
-          }
-        }
+      if (swipe && swipe.pointerId === event.pointerId) {
+        commitSwipe(swipe, event.clientX, event.clientY, cancelled);
       }
       swipeRef.current = null;
+      swipeTargetRef.current = null;
       setSwipeOffset(0);
       panDragRef.current = null;
       setIsInteracting(false);
     }
+  };
+
+  // Allow swiping anywhere on the preview stage (e.g. backdrop around an image, motion photos, or around videos).
+  const handleSurfacePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    suppressBackdropClickRef.current = false;
+    if (event.button !== 0 || isZoomed || !hasMultiple || showDetails || swipeRef.current || isInteractivePreviewTarget(event.target)) {
+      return;
+    }
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    swipeRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, moved: false };
+    swipeTargetRef.current = event.currentTarget;
+  };
+
+  const handleSurfacePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId || swipeTargetRef.current !== event.currentTarget) {
+      return;
+    }
+    const rawDeltaX = event.clientX - swipe.startX;
+    const deltaY = event.clientY - swipe.startY;
+    if (!swipe.moved && Math.hypot(rawDeltaX, deltaY) > SWIPE_CLICK_SUPPRESS_DISTANCE) {
+      swipe.moved = true;
+    }
+    if (swipe.moved) {
+      applySwipeOffset(rawDeltaX);
+      setIsInteracting(true);
+    }
+  };
+
+  const handleSurfacePointerEnd = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.pointerId !== event.pointerId || swipeTargetRef.current !== event.currentTarget) {
+      return;
+    }
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (swipe.moved) {
+      suppressBackdropClickRef.current = true;
+    }
+    commitSwipe(swipe, event.clientX, event.clientY, cancelled);
+    swipeRef.current = null;
+    swipeTargetRef.current = null;
+    setSwipeOffset(0);
+    setIsInteracting(false);
   };
 
   if (!itemCount || !currentItem) {
@@ -338,6 +425,9 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
           setShowDetails(false);
           return;
         }
+        if (!nextOpen) {
+          releaseBackGuard();
+        }
         onOpenChange(nextOpen);
       }}
     >
@@ -350,7 +440,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
 
           <div
             className={cn(
-              "absolute inset-x-0 top-0 z-50 bg-linear-to-b from-black/70 via-black/35 to-transparent px-3 pb-6 pt-3 sm:px-5 sm:pt-4",
+              "absolute inset-x-0 top-0 z-50 bg-linear-to-b from-black/70 via-black/35 to-transparent px-3 pb-6 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 sm:pt-4",
               showDetails && "lg:pr-[23rem]",
             )}
           >
@@ -384,14 +474,23 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
 
           <div
             ref={surfaceRef}
-            data-testid={isImagePreview ? "preview-zoom-surface" : undefined}
+            data-testid={isImagePreview ? "preview-zoom-surface" : "preview-stage-surface"}
             className={cn(
               "flex h-full w-full items-center justify-center px-3 pb-20 pt-16 sm:px-16 sm:pb-8 sm:pt-20",
               isImagePreview && !isZoomed && "cursor-zoom-in",
               showDetails && "lg:pr-[26rem]",
             )}
+            style={{ touchAction: hasMultiple && !showDetails ? "none" : undefined }}
             onWheel={handleWheel}
+            onPointerDown={handleSurfacePointerDown}
+            onPointerMove={handleSurfacePointerMove}
+            onPointerUp={handleSurfacePointerEnd}
+            onPointerCancel={(event) => handleSurfacePointerEnd(event, true)}
             onClick={(event) => {
+              if (suppressBackdropClickRef.current) {
+                suppressBackdropClickRef.current = false;
+                return;
+              }
               if (event.target === event.currentTarget && !isZoomed) {
                 if (showDetails) {
                   setShowDetails(false);
@@ -401,7 +500,18 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
               }
             }}
           >
-            <div className="flex max-h-full max-w-full items-center justify-center" onClick={(event) => event.stopPropagation()}>
+            <div
+              className="flex max-h-full max-w-full items-center justify-center"
+              style={
+                !isImagePreview && swipeOffset !== 0
+                  ? {
+                      transform: `translate3d(${swipeOffset}px, 0, 0)`,
+                      transition: isInteracting ? "none" : "transform 120ms ease-out",
+                    }
+                  : undefined
+              }
+              onClick={(event) => event.stopPropagation()}
+            >
               {currentItem.kind === "video" ? (
                 <video
                   key={currentItem.id}
@@ -458,9 +568,17 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
           </div>
 
           {isImagePreview && (
-            <div className={cn("absolute inset-x-0 bottom-0 z-30 px-3 pb-3 pt-6", showDetails && "hidden lg:block lg:pr-[22rem]")}>
+            <div
+              className={cn(
+                "absolute inset-x-0 bottom-0 z-30 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 sm:px-3 sm:pb-3 sm:pt-6",
+                showDetails && "hidden lg:block lg:pr-[22rem]",
+              )}
+            >
               {/* The bar keeps its glass so the counter and zoom readout stay legible over the photo. */}
-              <div data-theme="dark" className="mx-auto flex w-fit items-center gap-1 rounded-full bg-black/60 px-2 py-2 backdrop-blur-sm">
+              <div
+                data-theme="dark"
+                className="mx-auto flex w-fit max-w-full items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-1.5 backdrop-blur-sm sm:gap-1 sm:px-2 sm:py-2"
+              >
                 {hasMultiple && !sm && (
                   <>
                     <Button
@@ -469,17 +587,19 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
                       disabled={!canGoPrevious}
                       icon={<ChevronLeft />}
                     />
-                    <div className="min-w-9 px-1 text-center mu-label-sm tabular-nums text-mu-text-secondary">
+                    <div className="min-w-7 px-0.5 text-center mu-label-sm tabular-nums text-mu-text-secondary">
                       {safeIndex + 1}/{itemCount}
                     </div>
                     <Button aria-label={t("attachment-preview.next")} onClick={handleNext} disabled={!canGoNext} icon={<ChevronRight />} />
-                    <div className="mx-1 h-5 w-px bg-mu-line" />
+                    <div className="mx-0.5 h-5 w-px bg-mu-line sm:mx-1" />
                   </>
                 )}
                 <Button aria-label={t("map.zoom-out")} onClick={handleZoomOut} disabled={zoomScale === MIN_ZOOM} icon={<ZoomOut />} />
-                <div className="min-w-12 px-2 text-center mu-label-sm tabular-nums text-mu-text-secondary">{zoomPercent}%</div>
+                <div className="min-w-10 px-1 text-center mu-label-sm tabular-nums text-mu-text-secondary sm:min-w-12 sm:px-2">
+                  {zoomPercent}%
+                </div>
                 <Button aria-label={t("map.zoom-in")} onClick={handleZoomIn} disabled={zoomScale === MAX_ZOOM} icon={<ZoomIn />} />
-                <div className="mx-1 h-5 w-px bg-mu-line" />
+                <div className="mx-0.5 h-5 w-px bg-mu-line sm:mx-1" />
                 <Button aria-label={t("attachment-preview.reset-zoom")} onClick={resetZoom} disabled={!isZoomed} icon={<RotateCcw />} />
               </div>
             </div>
@@ -506,18 +626,18 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
           )}
 
           {hasMultiple && !sm && !isImagePreview && !showDetails && (
-            <div className="absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-6">
+            <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
               <div
                 data-theme="dark"
                 className="mx-auto flex max-w-xs items-center justify-between rounded-full bg-black/55 px-2 py-2 backdrop-blur-sm"
               >
-                <Button size="sm" onClick={handlePrevious} disabled={!canGoPrevious}>
+                <Button size="sm" icon={<ChevronLeft />} onClick={handlePrevious} disabled={!canGoPrevious}>
                   {t("common.previous")}
                 </Button>
-                <div className="px-3 mu-caption text-mu-text-secondary">
+                <div className="px-3 mu-caption tabular-nums text-mu-text-secondary">
                   {safeIndex + 1} / {itemCount}
                 </div>
-                <Button size="sm" onClick={handleNext} disabled={!canGoNext}>
+                <Button size="sm" iconEnd={<ChevronRight />} onClick={handleNext} disabled={!canGoNext}>
                   {t("common.next")}
                 </Button>
               </div>

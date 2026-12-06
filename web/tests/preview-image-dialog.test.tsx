@@ -1,5 +1,7 @@
 import { create } from "@bufbuild/protobuf";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PreviewImageDialog from "@/components/PreviewImageDialog";
 import {
@@ -679,5 +681,215 @@ describe("<PreviewImageDialog>", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  });
+
+  it("swipes across items from the surrounding stage without triggering backdrop close", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={onOpenChange}
+        items={[
+          { id: "image-1", kind: "image", sourceUrl: "/image-1.jpg", posterUrl: "/image-1.jpg", filename: "image-1.jpg" },
+          { id: "image-2", kind: "image", sourceUrl: "/image-2.jpg", posterUrl: "/image-2.jpg", filename: "image-2.jpg" },
+        ]}
+      />,
+    );
+
+    const surface = screen.getByTestId("preview-zoom-surface");
+    fireEvent.pointerDown(surface, { button: 0, pointerId: 1, clientX: 280, clientY: 60 });
+    fireEvent.pointerMove(surface, { pointerId: 1, clientX: 160, clientY: 60 });
+    fireEvent.pointerUp(surface, { pointerId: 1, clientX: 160, clientY: 60 });
+    fireEvent.click(surface);
+
+    expect(screen.getByAltText("Preview image 2 of 2")).toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("applies edge resistance when swiping past the first item", () => {
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[
+          { id: "image-1", kind: "image", sourceUrl: "/image-1.jpg", posterUrl: "/image-1.jpg", filename: "image-1.jpg" },
+          { id: "image-2", kind: "image", sourceUrl: "/image-2.jpg", posterUrl: "/image-2.jpg", filename: "image-2.jpg" },
+        ]}
+      />,
+    );
+
+    const image = screen.getByAltText("Preview image 1 of 2");
+    fireEvent.pointerDown(image, { button: 0, pointerId: 1, clientX: 100, clientY: 200 });
+    fireEvent.pointerMove(image, { pointerId: 1, clientX: 200, clientY: 200 });
+
+    expect(image).toHaveStyle({ transform: "translate3d(25px, 0px, 0) scale(1)" });
+  });
+
+  it("swipes from a motion photo or video stage to the next item", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[
+          { id: "motion-1", kind: "motion", posterUrl: "/live.jpg", motionUrl: "/live.mp4", filename: "live.jpg" },
+          { id: "image-2", kind: "image", sourceUrl: "/image-2.jpg", posterUrl: "/image-2.jpg", filename: "image-2.jpg" },
+        ]}
+      />,
+    );
+
+    const stage = screen.getByTestId("preview-stage-surface");
+    fireEvent.pointerDown(stage, { button: 0, pointerId: 1, clientX: 260, clientY: 200 });
+    fireEvent.pointerMove(stage, { pointerId: 1, clientX: 140, clientY: 200 });
+    fireEvent.pointerUp(stage, { pointerId: 1, clientX: 140, clientY: 200 });
+
+    expect(screen.getByAltText("Preview image 2 of 2")).toBeInTheDocument();
+  });
+
+  it("closes the preview on browser back instead of navigating back to the home route", async () => {
+    window.history.replaceState(null, "", "/");
+    const MemoRoutePage = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <div>Memo detail page</div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open image
+          </button>
+          <PreviewImageDialog
+            open={open}
+            onOpenChange={setOpen}
+            items={[{ id: "image-1", kind: "image", sourceUrl: "/image-1.jpg", posterUrl: "/image-1.jpg", filename: "image-1.jpg" }]}
+          />
+        </div>
+      );
+    };
+
+    const router = createBrowserRouter([
+      { path: "/", element: <div>Home page</div> },
+      { path: "/memos/1", element: <MemoRoutePage /> },
+    ]);
+
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByText("Home page")).toBeInTheDocument();
+
+    await act(async () => {
+      await router.navigate("/memos/1");
+    });
+    expect(await screen.findByText("Memo detail page")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open image" }));
+    expect(screen.getByAltText("Preview image 1 of 1")).toBeInTheDocument();
+
+    // First back closes the preview and keeps the memo detail route active.
+    act(() => {
+      window.history.back();
+    });
+    await waitFor(() => expect(screen.queryByAltText("Preview image 1 of 1")).not.toBeInTheDocument());
+    expect(screen.getByText("Memo detail page")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/memos/1");
+
+    // Second back navigates to Home normally.
+    act(() => {
+      window.history.back();
+    });
+    expect(await screen.findByText("Home page")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("cleans up the history guard when closed via the close button so one back navigates away", async () => {
+    window.history.replaceState(null, "", "/");
+    const MemoRoutePage = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <div>Memo detail page</div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open image
+          </button>
+          <PreviewImageDialog
+            open={open}
+            onOpenChange={setOpen}
+            items={[{ id: "image-1", kind: "image", sourceUrl: "/image-1.jpg", posterUrl: "/image-1.jpg", filename: "image-1.jpg" }]}
+          />
+        </div>
+      );
+    };
+
+    const router = createBrowserRouter([
+      { path: "/", element: <div>Home page</div> },
+      { path: "/memos/1", element: <MemoRoutePage /> },
+    ]);
+
+    render(<RouterProvider router={router} />);
+    await screen.findByText("Home page");
+
+    await act(async () => {
+      await router.navigate("/memos/1");
+    });
+    await screen.findByText("Memo detail page");
+
+    fireEvent.click(screen.getByRole("button", { name: "Open image" }));
+    expect(screen.getByAltText("Preview image 1 of 1")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /close preview/i }));
+    await waitFor(() => expect(screen.queryByAltText("Preview image 1 of 1")).not.toBeInTheDocument());
+    // Wait for the async history.back() cleanup to settle before pressing Back.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(screen.getByText("Memo detail page")).toBeInTheDocument();
+
+    act(() => {
+      window.history.back();
+    });
+    expect(await screen.findByText("Home page")).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
+  });
+
+  it("keeps back dismissal working when reopening immediately after closing via UI", async () => {
+    window.history.replaceState(null, "", "/");
+    const MemoRoutePage = () => {
+      const [open, setOpen] = useState(false);
+      return (
+        <div>
+          <div>Memo detail page</div>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open image
+          </button>
+          <PreviewImageDialog
+            open={open}
+            onOpenChange={setOpen}
+            items={[{ id: "image-1", kind: "image", sourceUrl: "/image-1.jpg", posterUrl: "/image-1.jpg", filename: "image-1.jpg" }]}
+          />
+        </div>
+      );
+    };
+
+    const router = createBrowserRouter([
+      { path: "/", element: <div>Home page</div> },
+      { path: "/memos/1", element: <MemoRoutePage /> },
+    ]);
+
+    render(<RouterProvider router={router} />);
+    await screen.findByText("Home page");
+    await act(async () => {
+      await router.navigate("/memos/1");
+    });
+    await screen.findByText("Memo detail page");
+
+    fireEvent.click(screen.getByRole("button", { name: "Open image" }));
+    fireEvent.click(screen.getByRole("button", { name: /close preview/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Open image" }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+    expect(screen.getByAltText("Preview image 1 of 1")).toBeInTheDocument();
+
+    act(() => {
+      window.history.back();
+    });
+    await waitFor(() => expect(screen.queryByAltText("Preview image 1 of 1")).not.toBeInTheDocument());
+    expect(screen.getByText("Memo detail page")).toBeInTheDocument();
   });
 });
