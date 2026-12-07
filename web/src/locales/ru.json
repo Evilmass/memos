@@ -509,7 +509,21 @@
     "full-width": "Во всю ширину",
     "full-width-hint": "Заметки занимают всю ширину окна, в списках и на собственной странице.",
     "include-comments": "Включать комментарии",
-    "include-comments-hint": "Показывать комментарии вместе с заметками в списках."
+    "include-comments-hint": "Показывать комментарии вместе с заметками в списках.",
+    "batch": {
+      "select": "Выбрать",
+      "select-memo": "Выбрать заметку",
+      "toolbar": "Массовые действия",
+      "select-all": "Выбрать все",
+      "deselect-all": "Снять выделение",
+      "selected-count_one": "Выбрано {{count}} из {{total}}",
+      "selected-count_other": "Выбрано {{count}} из {{total}}",
+      "delete-confirm_one": "Удалить {{count}} выбранную заметку?",
+      "delete-confirm_other": "Удалить {{count}} выбранных заметок?",
+      "delete-success_one": "Удалена {{count}} заметка",
+      "delete-success_other": "Удалено {{count}} заметок",
+      "delete-partial-error": "Удалено {{deleted}} заметок, но {{failed}} не удалось удалить."
+    }
   },
   "message": {
     "archived-successfully": "Перемещено в архив",
@@ -1565,5 +1579,23 @@
     "back": "Назад на {{seconds}} секунд",
     "forward": "Вперёд на {{seconds}} секунд",
     "speed": "Скорость воспроизведения {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Действия для #{{tag}}",
+      "action": "Удалить тег",
+      "confirm-title": "Удалить тег #{{tag}}?",
+      "counting": "Подсчёт подходящих заметок…",
+      "load-error": "Не удалось загрузить заметки для этого тега.",
+      "no-deletable-memos": "Нет заметок с этим тегом, которые вы можете удалить.",
+      "confirm-description_one": "Это навсегда удалит {{count}} заметку с тегом #{{tag}}. Вложения, ссылки и упоминания также будут удалены.",
+      "confirm-description_other": "Это навсегда удалит {{count}} заметок с тегом #{{tag}}. Вложения, ссылки и упоминания также будут удалены.",
+      "confirm-description-with-subtags_one": "Это навсегда удалит {{count}} заметку под #{{tag}} и его подтегами. Вложения, ссылки и упоминания также будут удалены.",
+      "confirm-description-with-subtags_other": "Это навсегда удалит {{count}} заметок под #{{tag}} и его подтегами. Вложения, ссылки и упоминания также будут удалены.",
+      "include-subtags_one": "Включить {{count}} подтег",
+      "include-subtags_other": "Включить {{count}} подтегов",
+      "success_one": "Удалён #{{tag}} и {{count}} заметка",
+      "success_other": "Удалён #{{tag}} и {{count}} заметок"
+    }
   }
 }

@@ -31,6 +31,7 @@ const Archived = () => {
       state={State.ARCHIVED}
       orderBy={orderBy}
       filter={memoFilter}
+      enableBatchActions={Boolean(user)}
       renderLeading={({ useGrid }) => (
         <header className={cn("flex items-center gap-2 px-1", !useGrid && "mb-4")}>
           <ArchiveIcon className="mu-icon size-5 text-mu-text-secondary" />

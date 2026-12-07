@@ -508,7 +508,21 @@
     "full-width": "Largura total",
     "full-width-hint": "Os memos ocupam toda a largura da janela, nas listas e na sua própria página.",
     "include-comments": "Incluir comentários",
-    "include-comments-hint": "Mostrar comentários juntamente com os memos nas listas."
+    "include-comments-hint": "Mostrar comentários juntamente com os memos nas listas.",
+    "batch": {
+      "select": "Selecionar",
+      "select-memo": "Selecionar nota",
+      "toolbar": "Ações em lote",
+      "select-all": "Selecionar tudo",
+      "deselect-all": "Desselecionar tudo",
+      "selected-count_one": "{{count}} de {{total}} selecionadas",
+      "selected-count_other": "{{count}} de {{total}} selecionadas",
+      "delete-confirm_one": "Eliminar {{count}} nota selecionada?",
+      "delete-confirm_other": "Eliminar {{count}} notas selecionadas?",
+      "delete-success_one": "{{count}} nota eliminada",
+      "delete-success_other": "{{count}} notas eliminadas",
+      "delete-partial-error": "{{deleted}} notas eliminadas, mas {{failed}} falharam ao eliminar."
+    }
   },
   "message": {
     "archived-successfully": "Arquivado com sucesso",
@@ -1560,5 +1574,23 @@
     "back": "Recuar {{seconds}} segundos",
     "forward": "Avançar {{seconds}} segundos",
     "speed": "Velocidade de reprodução {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Ações para #{{tag}}",
+      "action": "Eliminar etiqueta",
+      "confirm-title": "Eliminar a etiqueta #{{tag}}?",
+      "counting": "A contar notas correspondentes…",
+      "load-error": "Não foi possível carregar as notas desta etiqueta.",
+      "no-deletable-memos": "Nenhuma nota que possa eliminar corresponde a esta etiqueta.",
+      "confirm-description_one": "Isto eliminará permanentemente {{count}} nota com a etiqueta #{{tag}}. Anexos, ligações e referências também serão removidos.",
+      "confirm-description_other": "Isto eliminará permanentemente {{count}} notas com a etiqueta #{{tag}}. Anexos, ligações e referências também serão removidos.",
+      "confirm-description-with-subtags_one": "Isto eliminará permanentemente {{count}} nota sob #{{tag}} e as suas subetiquetas. Anexos, ligações e referências também serão removidos.",
+      "confirm-description-with-subtags_other": "Isto eliminará permanentemente {{count}} notas sob #{{tag}} e as suas subetiquetas. Anexos, ligações e referências também serão removidos.",
+      "include-subtags_one": "Incluir {{count}} subetiqueta",
+      "include-subtags_other": "Incluir {{count}} subetiquetas",
+      "success_one": "#{{tag}} e {{count}} nota eliminadas",
+      "success_other": "#{{tag}} e {{count}} notas eliminadas"
+    }
   }
 }

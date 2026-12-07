@@ -464,7 +464,21 @@
     "full-width": "Toàn bộ chiều rộng",
     "full-width-hint": "Ghi chú dùng toàn bộ chiều rộng cửa sổ, trong danh sách và trên trang riêng.",
     "include-comments": "Bao gồm bình luận",
-    "include-comments-hint": "Hiển thị bình luận cùng với ghi chú trong danh sách."
+    "include-comments-hint": "Hiển thị bình luận cùng với ghi chú trong danh sách.",
+    "batch": {
+      "select": "Chọn",
+      "select-memo": "Chọn ghi chú",
+      "toolbar": "Thao tác hàng loạt",
+      "select-all": "Chọn tất cả",
+      "deselect-all": "Bỏ chọn tất cả",
+      "selected-count_one": "Đã chọn {{count}} / {{total}}",
+      "selected-count_other": "Đã chọn {{count}} / {{total}}",
+      "delete-confirm_one": "Xóa {{count}} ghi chú đã chọn?",
+      "delete-confirm_other": "Xóa {{count}} ghi chú đã chọn?",
+      "delete-success_one": "Đã xóa {{count}} ghi chú",
+      "delete-success_other": "Đã xóa {{count}} ghi chú",
+      "delete-partial-error": "Đã xóa {{deleted}} ghi chú, nhưng {{failed}} ghi chú xóa thất bại."
+    }
   },
   "message": {
     "archived-successfully": "Lưu trữ thành công",
@@ -1557,5 +1571,23 @@
     "back": "Lùi {{seconds}} giây",
     "forward": "Tiến {{seconds}} giây",
     "speed": "Tốc độ phát {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Thao tác cho #{{tag}}",
+      "action": "Xóa thẻ",
+      "confirm-title": "Xóa thẻ #{{tag}}?",
+      "counting": "Đang đếm ghi chú phù hợp…",
+      "load-error": "Không thể tải ghi chú cho thẻ này.",
+      "no-deletable-memos": "Không có ghi chú nào bạn có thể xóa khớp với thẻ này.",
+      "confirm-description_one": "Thao tác này sẽ xóa vĩnh viễn {{count}} ghi chú gắn thẻ #{{tag}}. Tệp đính kèm, liên kết và tham chiếu cũng sẽ bị xóa.",
+      "confirm-description_other": "Thao tác này sẽ xóa vĩnh viễn {{count}} ghi chú gắn thẻ #{{tag}}. Tệp đính kèm, liên kết và tham chiếu cũng sẽ bị xóa.",
+      "confirm-description-with-subtags_one": "Thao tác này sẽ xóa vĩnh viễn {{count}} ghi chú thuộc #{{tag}} và các thẻ con. Tệp đính kèm, liên kết và tham chiếu cũng sẽ bị xóa.",
+      "confirm-description-with-subtags_other": "Thao tác này sẽ xóa vĩnh viễn {{count}} ghi chú thuộc #{{tag}} và các thẻ con. Tệp đính kèm, liên kết và tham chiếu cũng sẽ bị xóa.",
+      "include-subtags_one": "Bao gồm {{count}} thẻ con",
+      "include-subtags_other": "Bao gồm {{count}} thẻ con",
+      "success_one": "Đã xóa #{{tag}} và {{count}} ghi chú",
+      "success_other": "Đã xóa #{{tag}} và {{count}} ghi chú"
+    }
   }
 }

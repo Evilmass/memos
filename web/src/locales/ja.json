@@ -507,7 +507,21 @@
     "full-width": "全幅表示",
     "full-width-hint": "一覧でも個別ページでも、メモをウィンドウの幅いっぱいに表示します。",
     "include-comments": "コメントを含める",
-    "include-comments-hint": "一覧にメモと一緒にコメントを表示します。"
+    "include-comments-hint": "一覧にメモと一緒にコメントを表示します。",
+    "batch": {
+      "select": "選択",
+      "select-memo": "メモを選択",
+      "toolbar": "一括操作",
+      "select-all": "すべて選択",
+      "deselect-all": "選択解除",
+      "selected-count_one": "{{count}} / {{total}} 件を選択中",
+      "selected-count_other": "{{count}} / {{total}} 件を選択中",
+      "delete-confirm_one": "選択した {{count}} 件のメモを削除しますか？",
+      "delete-confirm_other": "選択した {{count}} 件のメモを削除しますか？",
+      "delete-success_one": "{{count}} 件のメモを削除しました",
+      "delete-success_other": "{{count}} 件のメモを削除しました",
+      "delete-partial-error": "{{deleted}} 件のメモを削除しましたが、{{failed}} 件の削除に失敗しました。"
+    }
   },
   "message": {
     "archived-successfully": "アーカイブが完了しました",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} 秒戻る",
     "forward": "{{seconds}} 秒進む",
     "speed": "再生速度 {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} の操作",
+      "action": "タグごと削除",
+      "confirm-title": "タグ #{{tag}} を削除しますか？",
+      "counting": "対象のメモを集計中…",
+      "load-error": "このタグのメモを読み込めませんでした。",
+      "no-deletable-memos": "削除可能な該当メモはありません。",
+      "confirm-description_one": "#{{tag}} が付いた {{count}} 件のメモを完全に削除します。添付ファイル、リンク、参照も削除されます。",
+      "confirm-description_other": "#{{tag}} が付いた {{count}} 件のメモを完全に削除します。添付ファイル、リンク、参照も削除されます。",
+      "confirm-description-with-subtags_one": "#{{tag}} とそのサブタグが付いた {{count}} 件のメモを完全に削除します。添付ファイル、リンク、参照も削除されます。",
+      "confirm-description-with-subtags_other": "#{{tag}} とそのサブタグが付いた {{count}} 件のメモを完全に削除します。添付ファイル、リンク、参照も削除されます。",
+      "include-subtags_one": "{{count}} 件のサブタグを含める",
+      "include-subtags_other": "{{count}} 件のサブタグを含める",
+      "success_one": "#{{tag}} と {{count}} 件のメモを削除しました",
+      "success_other": "#{{tag}} と {{count}} 件のメモを削除しました"
+    }
   }
 }

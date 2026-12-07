@@ -464,7 +464,21 @@
     "full-width": "पूर्ण रुंदी",
     "full-width-hint": "मेमो याद्यांमध्ये आणि स्वतःच्या पृष्ठावर विंडोची पूर्ण रुंदी वापरतात.",
     "include-comments": "टिप्पण्या समाविष्ट करा",
-    "include-comments-hint": "याद्यांमध्ये मेमोसोबत टिप्पण्या दाखवा."
+    "include-comments-hint": "याद्यांमध्ये मेमोसोबत टिप्पण्या दाखवा.",
+    "batch": {
+      "select": "निवडा",
+      "select-memo": "मेमो निवडा",
+      "toolbar": "सामूहिक क्रिया",
+      "select-all": "सर्व निवडा",
+      "deselect-all": "निवड रद्द करा",
+      "selected-count_one": "{{total}} पैकी {{count}} निवडले",
+      "selected-count_other": "{{total}} पैकी {{count}} निवडले",
+      "delete-confirm_one": "निवडलेला {{count}} मेमो हटवायचा का?",
+      "delete-confirm_other": "निवडलेले {{count}} मेमो हटवायचे का?",
+      "delete-success_one": "{{count}} मेमो हटवला",
+      "delete-success_other": "{{count}} मेमो हटवले",
+      "delete-partial-error": "{{deleted}} मेमो हटवले, पण {{failed}} हटवता आले नाहीत."
+    }
   },
   "message": {
     "archived-successfully": "यशस्वीरित्या संग्रहित केले",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} सेकंद मागे",
     "forward": "{{seconds}} सेकंद पुढे",
     "speed": "प्लेबॅक वेग {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} साठी क्रिया",
+      "action": "टॅग हटवा",
+      "confirm-title": "#{{tag}} टॅग हटवायचा का?",
+      "counting": "जुळणारे मेमो मोजत आहे…",
+      "load-error": "या टॅगसाठी मेमो लोड करता आले नाहीत.",
+      "no-deletable-memos": "या टॅगशी जुळणारा हटवण्यायोग्य मेमो नाही.",
+      "confirm-description_one": "यामुळे #{{tag}} टॅग असलेला {{count}} मेमो कायमचा हटवला जाईल. संलग्नक, दुवे आणि संदर्भ देखील काढले जातील.",
+      "confirm-description_other": "यामुळे #{{tag}} टॅग असलेले {{count}} मेमो कायमचे हटवले जातील. संलग्नक, दुवे आणि संदर्भ देखील काढले जातील.",
+      "confirm-description-with-subtags_one": "यामुळे #{{tag}} आणि त्याच्या उप-टॅगखालील {{count}} मेमो कायमचा हटवला जाईल. संलग्नक, दुवे आणि संदर्भ देखील काढले जातील.",
+      "confirm-description-with-subtags_other": "यामुळे #{{tag}} आणि त्याच्या उप-टॅगखालील {{count}} मेमो कायमचे हटवले जातील. संलग्नक, दुवे आणि संदर्भ देखील काढले जातील.",
+      "include-subtags_one": "{{count}} उप-टॅग समाविष्ट करा",
+      "include-subtags_other": "{{count}} उप-टॅग समाविष्ट करा",
+      "success_one": "#{{tag}} आणि {{count}} मेमो हटवला",
+      "success_other": "#{{tag}} आणि {{count}} मेमो हटवले"
+    }
   }
 }

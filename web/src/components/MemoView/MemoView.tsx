@@ -1,6 +1,7 @@
 import { forwardRef, memo, Suspense, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useColumnGridUntrapped } from "@/components/ColumnGrid/ColumnGridContext";
+import { useMemoSelection } from "@/components/PagedMemoList/MemoSelectionContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useResolvedUser } from "@/contexts/MentionResolutionContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
@@ -188,18 +189,38 @@ const MemoView = forwardRef<MemoViewHandle, MemoViewProps>((props, ref) => {
     ],
   );
 
+  const { isSelectionMode, isSelected, toggleSelect } = useMemoSelection();
+  const selectable = !readonly;
+  const selected = isSelectionMode && selectable && isSelected(memoData.name);
+
+  const handleCardClickCapture = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      if (!isSelectionMode || !selectable || isEditing) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('[role="checkbox"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggleSelect(memoData.name, { shiftKey: event.shiftKey });
+    },
+    [isSelectionMode, selectable, isEditing, toggleSelect, memoData.name],
+  );
+
   const article = (
     <article
+      data-selected={selected ? "" : undefined}
       className={cn(
         MEMO_CARD_BASE_CLASSES,
         "group/memo",
         hasStrip ? "mb-0" : "mb-2",
         showParentStrip && "rounded-t-none",
         showCommentPreview && "rounded-b-none",
+        isSelectionMode && (selectable ? "cursor-pointer select-none" : "opacity-60"),
+        selected && "border-mu-primary bg-mu-selected/30",
         className,
       )}
       ref={cardRef}
       tabIndex={readonly ? -1 : 0}
+      onClickCapture={handleCardClickCapture}
     >
       {/* The pinned mark steps aside while the memo is edited in place. */}
       {showPinned && memoData.pinned && !isEditing && <MemoPinnedMark />}

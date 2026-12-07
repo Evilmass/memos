@@ -538,7 +538,21 @@
     "full-width": "Tam genişlik",
     "full-width-hint": "Notlar, listelerde ve kendi sayfalarında pencerenin tam genişliğini kullanır.",
     "include-comments": "Yorumları dahil et",
-    "include-comments-hint": "Listelerde yorumları notlarla birlikte göster."
+    "include-comments-hint": "Listelerde yorumları notlarla birlikte göster.",
+    "batch": {
+      "select": "Seç",
+      "select-memo": "Notu seç",
+      "toolbar": "Toplu işlemler",
+      "select-all": "Tümünü seç",
+      "deselect-all": "Seçimi kaldır",
+      "selected-count_one": "{{total}} nottan {{count}} seçildi",
+      "selected-count_other": "{{total}} nottan {{count}} seçildi",
+      "delete-confirm_one": "Seçilen {{count}} not silinsin mi?",
+      "delete-confirm_other": "Seçilen {{count}} not silinsin mi?",
+      "delete-success_one": "{{count}} not silindi",
+      "delete-success_other": "{{count}} not silindi",
+      "delete-partial-error": "{{deleted}} not silindi, ancak {{failed}} not silinemedi."
+    }
   },
   "message": {
     "archived-successfully": "Arşivlendi",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} saniye geri sar",
     "forward": "{{seconds}} saniye ileri sar",
     "speed": "Oynatma hızı {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} için işlemler",
+      "action": "Etiketi sil",
+      "confirm-title": "#{{tag}} etiketi silinsin mi?",
+      "counting": "Eşleşen notlar sayılıyor…",
+      "load-error": "Bu etiket için notlar yüklenemedi.",
+      "no-deletable-memos": "Bu etiketle eşleşen silebileceğiniz bir not yok.",
+      "confirm-description_one": "#{{tag}} etiketli {{count}} not kalıcı olarak silinecek. Ekler, bağlantılar ve referanslar da kaldırılacak.",
+      "confirm-description_other": "#{{tag}} etiketli {{count}} not kalıcı olarak silinecek. Ekler, bağlantılar ve referanslar da kaldırılacak.",
+      "confirm-description-with-subtags_one": "#{{tag}} ve alt etiketlerindeki {{count}} not kalıcı olarak silinecek. Ekler, bağlantılar ve referanslar da kaldırılacak.",
+      "confirm-description-with-subtags_other": "#{{tag}} ve alt etiketlerindeki {{count}} not kalıcı olarak silinecek. Ekler, bağlantılar ve referanslar da kaldırılacak.",
+      "include-subtags_one": "{{count}} alt etiketi dahil et",
+      "include-subtags_other": "{{count}} alt etiketi dahil et",
+      "success_one": "#{{tag}} ve {{count}} not silindi",
+      "success_other": "#{{tag}} ve {{count}} not silindi"
+    }
   }
 }

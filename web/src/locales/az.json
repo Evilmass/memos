@@ -609,7 +609,21 @@
     "full-width": "Tam en",
     "full-width-hint": "Qeydlər siyahılarda və öz səhifəsində pəncərənin tam enindən istifadə edir.",
     "include-comments": "Şərhləri daxil et",
-    "include-comments-hint": "Siyahılarda şərhləri qeydlərlə birlikdə göstər."
+    "include-comments-hint": "Siyahılarda şərhləri qeydlərlə birlikdə göstər.",
+    "batch": {
+      "select": "Seç",
+      "select-memo": "Qeydi seç",
+      "toolbar": "Toplu əməliyyatlar",
+      "select-all": "Hamısını seç",
+      "deselect-all": "Seçimi ləğv et",
+      "selected-count_one": "{{total}} qeyddən {{count}} seçildi",
+      "selected-count_other": "{{total}} qeyddən {{count}} seçildi",
+      "delete-confirm_one": "Seçilmiş {{count}} qeyd silinsin?",
+      "delete-confirm_other": "Seçilmiş {{count}} qeyd silinsin?",
+      "delete-success_one": "{{count}} qeyd silindi",
+      "delete-success_other": "{{count}} qeyd silindi",
+      "delete-partial-error": "{{deleted}} qeyd silindi, lakin {{failed}} qeyd silinmədi."
+    }
   },
   "message": {
     "archived-successfully": "Uğurla arxivləndi",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} saniyə geri",
     "forward": "{{seconds}} saniyə irəli",
     "speed": "Oynatma sürəti {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} üçün əməliyyatlar",
+      "action": "Teqi sil",
+      "confirm-title": "#{{tag}} teqi silinsin?",
+      "counting": "Uyğun qeydlər sayılır…",
+      "load-error": "Bu teq üçün qeydlər yüklənmədi.",
+      "no-deletable-memos": "Bu teqə uyğun silə biləcəyiniz qeyd yoxdur.",
+      "confirm-description_one": "#{{tag}} teqli {{count}} qeyd həmişəlik silinəcək. Əlavələr, keçidlər və istinadlar da silinəcək.",
+      "confirm-description_other": "#{{tag}} teqli {{count}} qeyd həmişəlik silinəcək. Əlavələr, keçidlər və istinadlar da silinəcək.",
+      "confirm-description-with-subtags_one": "#{{tag}} və alt teqlərindəki {{count}} qeyd həmişəlik silinəcək. Əlavələr, keçidlər və istinadlar da silinəcək.",
+      "confirm-description-with-subtags_other": "#{{tag}} və alt teqlərindəki {{count}} qeyd həmişəlik silinəcək. Əlavələr, keçidlər və istinadlar da silinəcək.",
+      "include-subtags_one": "{{count}} alt teqi daxil et",
+      "include-subtags_other": "{{count}} alt teqi daxil et",
+      "success_one": "#{{tag}} və {{count}} qeyd silindi",
+      "success_other": "#{{tag}} və {{count}} qeyd silindi"
+    }
   }
 }

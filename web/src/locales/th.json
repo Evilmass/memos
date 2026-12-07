@@ -464,7 +464,21 @@
     "full-width": "เต็มความกว้าง",
     "full-width-hint": "บันทึกช่วยจำใช้ความกว้างเต็มหน้าต่าง ทั้งในรายการและในหน้าของตัวเอง",
     "include-comments": "รวมความคิดเห็น",
-    "include-comments-hint": "แสดงความคิดเห็นร่วมกับบันทึกช่วยจำในรายการ"
+    "include-comments-hint": "แสดงความคิดเห็นร่วมกับบันทึกช่วยจำในรายการ",
+    "batch": {
+      "select": "เลือก",
+      "select-memo": "เลือกบันทึก",
+      "toolbar": "การดำเนินการแบบกลุ่ม",
+      "select-all": "เลือกทั้งหมด",
+      "deselect-all": "ยกเลิกการเลือกทั้งหมด",
+      "selected-count_one": "เลือกแล้ว {{count}} จาก {{total}}",
+      "selected-count_other": "เลือกแล้ว {{count}} จาก {{total}}",
+      "delete-confirm_one": "ลบบันทึกที่เลือก {{count}} รายการหรือไม่?",
+      "delete-confirm_other": "ลบบันทึกที่เลือก {{count}} รายการหรือไม่?",
+      "delete-success_one": "ลบแล้ว {{count}} บันทึก",
+      "delete-success_other": "ลบแล้ว {{count}} บันทึก",
+      "delete-partial-error": "ลบแล้ว {{deleted}} บันทึก แต่ลบไม่สำเร็จ {{failed}} รายการ"
+    }
   },
   "message": {
     "archived-successfully": "เก็บถาวรเรียบร้อยแล้ว",
@@ -1557,5 +1571,23 @@
     "back": "ย้อนกลับ {{seconds}} วินาที",
     "forward": "ข้ามไป {{seconds}} วินาที",
     "speed": "ความเร็วในการเล่น {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "การดำเนินการสำหรับ #{{tag}}",
+      "action": "ลบแท็ก",
+      "confirm-title": "ลบแท็ก #{{tag}} หรือไม่?",
+      "counting": "กำลังนับบันทึกที่ตรงกัน…",
+      "load-error": "ไม่สามารถโหลดบันทึกสำหรับแท็กนี้ได้",
+      "no-deletable-memos": "ไม่มีบันทึกที่คุณสามารถลบได้สำหรับแท็กนี้",
+      "confirm-description_one": "การดำเนินการนี้จะลบ {{count}} บันทึกที่มีแท็ก #{{tag}} อย่างถาวร ไฟล์แนบ ลิงก์ และการอ้างอิงจะถูกลบด้วย",
+      "confirm-description_other": "การดำเนินการนี้จะลบ {{count}} บันทึกที่มีแท็ก #{{tag}} อย่างถาวร ไฟล์แนบ ลิงก์ และการอ้างอิงจะถูกลบด้วย",
+      "confirm-description-with-subtags_one": "การดำเนินการนี้จะลบ {{count}} บันทึกภายใต้ #{{tag}} และแท็กย่อยอย่างถาวร ไฟล์แนบ ลิงก์ และการอ้างอิงจะถูกลบด้วย",
+      "confirm-description-with-subtags_other": "การดำเนินการนี้จะลบ {{count}} บันทึกภายใต้ #{{tag}} และแท็กย่อยอย่างถาวร ไฟล์แนบ ลิงก์ และการอ้างอิงจะถูกลบด้วย",
+      "include-subtags_one": "รวม {{count}} แท็กย่อย",
+      "include-subtags_other": "รวม {{count}} แท็กย่อย",
+      "success_one": "ลบ #{{tag}} และ {{count}} บันทึกแล้ว",
+      "success_other": "ลบ #{{tag}} และ {{count}} บันทึกแล้ว"
+    }
   }
 }

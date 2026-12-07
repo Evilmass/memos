@@ -464,7 +464,21 @@
     "full-width": "पूरी चौड़ाई",
     "full-width-hint": "मेमो सूचियों में और अपने पेज पर विंडो की पूरी चौड़ाई का उपयोग करते हैं।",
     "include-comments": "टिप्पणियाँ शामिल करें",
-    "include-comments-hint": "सूचियों में मेमो के साथ टिप्पणियाँ दिखाएँ।"
+    "include-comments-hint": "सूचियों में मेमो के साथ टिप्पणियाँ दिखाएँ।",
+    "batch": {
+      "select": "चुनें",
+      "select-memo": "मेमो चुनें",
+      "toolbar": "बैच क्रियाएँ",
+      "select-all": "सभी चुनें",
+      "deselect-all": "सभी अचयनित करें",
+      "selected-count_one": "{{total}} में से {{count}} चयनित",
+      "selected-count_other": "{{total}} में से {{count}} चयनित",
+      "delete-confirm_one": "{{count}} चयनित मेमो हटाएँ?",
+      "delete-confirm_other": "{{count}} चयनित मेमो हटाएँ?",
+      "delete-success_one": "{{count}} मेमो हटाया गया",
+      "delete-success_other": "{{count}} मेमो हटाए गए",
+      "delete-partial-error": "{{deleted}} मेमो हटाए गए, लेकिन {{failed}} हटाने में विफल रहे।"
+    }
   },
   "message": {
     "archived-successfully": "सफलतापूर्वक संग्रहीत किया गया",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} सेकंड पीछे",
     "forward": "{{seconds}} सेकंड आगे",
     "speed": "प्लेबैक गति {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} के लिए क्रियाएँ",
+      "action": "टैग हटाएँ",
+      "confirm-title": "टैग #{{tag}} हटाएँ?",
+      "counting": "मिलते मेमो गिने जा रहे हैं…",
+      "load-error": "इस टैग के मेमो लोड नहीं हो सके।",
+      "no-deletable-memos": "इस टैग से मेल खाने वाला कोई हटाने योग्य मेमो नहीं है।",
+      "confirm-description_one": "इससे #{{tag}} टैग वाला {{count}} मेमो स्थायी रूप से हट जाएगा। अनुलग्नक, लिंक और संदर्भ भी हटा दिए जाएँगे।",
+      "confirm-description_other": "इससे #{{tag}} टैग वाले {{count}} मेमो स्थायी रूप से हट जाएँगे। अनुलग्नक, लिंक और संदर्भ भी हटा दिए जाएँगे।",
+      "confirm-description-with-subtags_one": "इससे #{{tag}} और इसके उप-टैग के अंतर्गत {{count}} मेमो स्थायी रूप से हट जाएगा। अनुलग्नक, लिंक और संदर्भ भी हटा दिए जाएँगे।",
+      "confirm-description-with-subtags_other": "इससे #{{tag}} और इसके उप-टैग के अंतर्गत {{count}} मेमो स्थायी रूप से हट जाएँगे। अनुलग्नक, लिंक और संदर्भ भी हटा दिए जाएँगे।",
+      "include-subtags_one": "{{count}} उप-टैग शामिल करें",
+      "include-subtags_other": "{{count}} उप-टैग शामिल करें",
+      "success_one": "#{{tag}} और {{count}} मेमो हटाया गया",
+      "success_other": "#{{tag}} और {{count}} मेमो हटाए गए"
+    }
   }
 }

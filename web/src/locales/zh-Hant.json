@@ -586,7 +586,21 @@
     "full-width": "全寬顯示",
     "full-width-hint": "備忘錄在列表和詳情頁中都使用視窗的全部寬度。",
     "include-comments": "包含評論",
-    "include-comments-hint": "在列表中同時顯示評論與備忘錄。"
+    "include-comments-hint": "在列表中同時顯示評論與備忘錄。",
+    "batch": {
+      "select": "批次選取",
+      "select-memo": "選取備忘錄",
+      "toolbar": "批次操作",
+      "select-all": "全選",
+      "deselect-all": "取消全選",
+      "selected-count_one": "已選取 {{count}} / {{total}}",
+      "selected-count_other": "已選取 {{count}} / {{total}}",
+      "delete-confirm_one": "確定要刪除選取的 {{count}} 則備忘錄嗎？",
+      "delete-confirm_other": "確定要刪除選取的 {{count}} 則備忘錄嗎？",
+      "delete-success_one": "已刪除 {{count}} 則備忘錄",
+      "delete-success_other": "已刪除 {{count}} 則備忘錄",
+      "delete-partial-error": "已刪除 {{deleted}} 則備忘錄，但有 {{failed}} 則刪除失敗。"
+    }
   },
   "message": {
     "archived-successfully": "封存成功",
@@ -1557,5 +1571,23 @@
     "back": "倒退 {{seconds}} 秒",
     "forward": "快轉 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} 的操作",
+      "action": "刪除整個標籤",
+      "confirm-title": "確定要刪除標籤 #{{tag}} 嗎？",
+      "counting": "正在統計符合的備忘錄…",
+      "load-error": "無法載入此標籤的備忘錄。",
+      "no-deletable-memos": "沒有你可以刪除此標籤的備忘錄。",
+      "confirm-description_one": "這將永久刪除帶有 #{{tag}} 標籤的 {{count}} 則備忘錄，附件、連結和參照也會一併移除。",
+      "confirm-description_other": "這將永久刪除帶有 #{{tag}} 標籤的 {{count}} 則備忘錄，附件、連結和參照也會一併移除。",
+      "confirm-description-with-subtags_one": "這將永久刪除 #{{tag}} 及其子標籤下的 {{count}} 則備忘錄，附件、連結和參照也會一併移除。",
+      "confirm-description-with-subtags_other": "這將永久刪除 #{{tag}} 及其子標籤下的 {{count}} 則備忘錄，附件、連結和參照也會一併移除。",
+      "include-subtags_one": "包含 {{count}} 個子標籤",
+      "include-subtags_other": "包含 {{count}} 個子標籤",
+      "success_one": "已刪除 #{{tag}} 及 {{count}} 則備忘錄",
+      "success_other": "已刪除 #{{tag}} 及 {{count}} 則備忘錄"
+    }
   }
 }

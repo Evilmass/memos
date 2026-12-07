@@ -11,6 +11,7 @@ import {
   sidebarRowStateAttributes,
   sidebarRowStateClasses,
 } from "@/components/AppSidebar/SidebarRow";
+import TagRowActionMenu, { TAG_ROW_COUNT_HIDDEN_ON_ACTION_CLASSES } from "@/components/AppSidebar/TagRowActionMenu";
 import { useLocalStorage, useOverflowTitle } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { useTranslate } from "@/utils/i18n";
@@ -31,6 +32,8 @@ interface Props {
   /** Identifies whose tags these are, so expansion persists per tenant rather than per browser. */
   scope: string;
   onTagClick: (tag: string) => void;
+  onDeleteTag?: (tag: string) => void;
+  deleteDisabled?: boolean;
 }
 
 /** Persisted per scope: which branches are open, and the selection already revealed. */
@@ -107,9 +110,11 @@ interface TagItemProps {
   expanded: ReadonlySet<string>;
   onTagClick: (tag: string) => void;
   onToggle: (path: string) => void;
+  onDeleteTag?: (tag: string) => void;
+  deleteDisabled?: boolean;
 }
 
-const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagItemProps) => {
+const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle, onDeleteTag, deleteDisabled }: TagItemProps) => {
   const t = useTranslate();
   const isTag = tag.amount !== undefined;
   const isActive = activeTag === tag.text;
@@ -130,6 +135,7 @@ const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagI
         {...sidebarRowStateAttributes(state)}
         className={cn(
           SIDEBAR_ROW_BOX_CLASSES,
+          onDeleteTag && "relative group/tag pe-1 md:pe-2",
           isTag ? sidebarRowStateClasses(state) : STRUCTURAL_ROW_CLASSES,
           isAncestorOfActiveTag && !isActive && "text-mu-text/75",
         )}
@@ -165,7 +171,7 @@ const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagI
             <span ref={labelRef} className="min-w-0 flex-1 truncate">
               {tag.key}
             </span>
-            <span className={SIDEBAR_ROW_COUNT_RAIL_CLASSES}>{tag.amount}</span>
+            <span className={cn(SIDEBAR_ROW_COUNT_RAIL_CLASSES, onDeleteTag && TAG_ROW_COUNT_HIDDEN_ON_ACTION_CLASSES)}>{tag.amount}</span>
           </button>
         ) : (
           // A structural segment only exists to reach its children, so the whole row is the
@@ -187,6 +193,7 @@ const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagI
             <span aria-hidden="true" className={SIDEBAR_ROW_COUNT_RAIL_CLASSES} />
           </button>
         )}
+        {onDeleteTag && <TagRowActionMenu tag={tag.text} onDelete={onDeleteTag} disabled={deleteDisabled} />}
       </div>
 
       {open && (
@@ -200,6 +207,8 @@ const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagI
               expanded={expanded}
               onTagClick={onTagClick}
               onToggle={onToggle}
+              onDeleteTag={onDeleteTag}
+              deleteDisabled={deleteDisabled}
             />
           ))}
         </div>
@@ -208,7 +217,7 @@ const TagItem = ({ tag, depth, activeTag, expanded, onTagClick, onToggle }: TagI
   );
 };
 
-const TagTree = ({ tagAmounts, activeTag, scope, onTagClick }: Props) => {
+const TagTree = ({ tagAmounts, activeTag, scope, onTagClick, onDeleteTag, deleteDisabled }: Props) => {
   const t = useTranslate();
   const tags = useMemo(() => buildTagTree(tagAmounts), [tagAmounts]);
   // Scoped per tenant: the paths are one account's tag names, so another user's profile tree
@@ -250,6 +259,8 @@ const TagTree = ({ tagAmounts, activeTag, scope, onTagClick }: Props) => {
           expanded={expanded}
           onTagClick={onTagClick}
           onToggle={handleToggle}
+          onDeleteTag={onDeleteTag}
+          deleteDisabled={deleteDisabled}
         />
       ))}
     </div>

@@ -545,7 +545,21 @@
     "full-width": "Täislaius",
     "full-width-hint": "Memod kasutavad kogu akna laiust nii loendites kui ka oma lehel.",
     "include-comments": "Kaasa kommentaarid",
-    "include-comments-hint": "Näita loendites kommentaare koos memodega."
+    "include-comments-hint": "Näita loendites kommentaare koos memodega.",
+    "batch": {
+      "select": "Vali",
+      "select-memo": "Vali märge",
+      "toolbar": "Hulgitoimingud",
+      "select-all": "Vali kõik",
+      "deselect-all": "Tühista valik",
+      "selected-count_one": "Valitud {{count}} / {{total}}",
+      "selected-count_other": "Valitud {{count}} / {{total}}",
+      "delete-confirm_one": "Kustutada {{count}} valitud märge?",
+      "delete-confirm_other": "Kustutada {{count}} valitud märget?",
+      "delete-success_one": "Kustutati {{count}} märge",
+      "delete-success_other": "Kustutati {{count}} märget",
+      "delete-partial-error": "Kustutati {{deleted}} märget, kuid {{failed}} kustutamine ebaõnnestus."
+    }
   },
   "message": {
     "archived-successfully": "Arhiveerimine õnnestus",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} sekundit tagasi",
     "forward": "{{seconds}} sekundit edasi",
     "speed": "Taasesituse kiirus {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Toimingud sildile #{{tag}}",
+      "action": "Kustuta silt",
+      "confirm-title": "Kustutada silt #{{tag}}?",
+      "counting": "Sobivate märkmete loendamine…",
+      "load-error": "Selle sildi märkmeid ei saanud laadida.",
+      "no-deletable-memos": "Selle sildiga pole ühtegi kustutatavat märget.",
+      "confirm-description_one": "See kustutab jäädavalt {{count}} sildiga #{{tag}} märkme. Eemaldatakse ka manused, lingid ja viited.",
+      "confirm-description_other": "See kustutab jäädavalt {{count}} sildiga #{{tag}} märget. Eemaldatakse ka manused, lingid ja viited.",
+      "confirm-description-with-subtags_one": "See kustutab jäädavalt {{count}} märkme sildi #{{tag}} ja selle alamsiltide alt. Eemaldatakse ka manused, lingid ja viited.",
+      "confirm-description-with-subtags_other": "See kustutab jäädavalt {{count}} märget sildi #{{tag}} ja selle alamsiltide alt. Eemaldatakse ka manused, lingid ja viited.",
+      "include-subtags_one": "Kaasa {{count}} alamsilt",
+      "include-subtags_other": "Kaasa {{count}} alamsilti",
+      "success_one": "Kustutati #{{tag}} ja {{count}} märge",
+      "success_other": "Kustutati #{{tag}} ja {{count}} märget"
+    }
   }
 }

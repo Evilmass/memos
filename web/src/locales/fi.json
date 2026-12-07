@@ -545,7 +545,21 @@
     "full-width": "Täysi leveys",
     "full-width-hint": "Muistiot käyttävät ikkunan koko leveyden luetteloissa ja omalla sivullaan.",
     "include-comments": "Sisällytä kommentit",
-    "include-comments-hint": "Näytä kommentit muistioiden rinnalla luetteloissa."
+    "include-comments-hint": "Näytä kommentit muistioiden rinnalla luetteloissa.",
+    "batch": {
+      "select": "Valitse",
+      "select-memo": "Valitse muistiinpano",
+      "toolbar": "Erätoiminnot",
+      "select-all": "Valitse kaikki",
+      "deselect-all": "Poista valinnat",
+      "selected-count_one": "{{count}} / {{total}} valittu",
+      "selected-count_other": "{{count}} / {{total}} valittu",
+      "delete-confirm_one": "Poistetaanko {{count}} valittu muistiinpano?",
+      "delete-confirm_other": "Poistetaanko {{count}} valittua muistiinpanoa?",
+      "delete-success_one": "Poistettiin {{count}} muistiinpano",
+      "delete-success_other": "Poistettiin {{count}} muistiinpanoa",
+      "delete-partial-error": "Poistettiin {{deleted}} muistiinpanoa, mutta {{failed}} poistaminen epäonnistui."
+    }
   },
   "message": {
     "archived-successfully": "Arkistointi onnistui",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} sekuntia taaksepäin",
     "forward": "{{seconds}} sekuntia eteenpäin",
     "speed": "Toistonopeus {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Toiminnot tunnisteelle #{{tag}}",
+      "action": "Poista tunniste",
+      "confirm-title": "Poistetaanko tunniste #{{tag}}?",
+      "counting": "Lasketaan vastaavia muistiinpanoja…",
+      "load-error": "Tämän tunnisteen muistiinpanoja ei voitu ladata.",
+      "no-deletable-memos": "Tätä tunnistetta vastaavia poistettavia muistiinpanoja ei ole.",
+      "confirm-description_one": "Tämä poistaa pysyvästi {{count}} muistiinpanon tunnisteella #{{tag}}. Myös liitteet, linkit ja viittaukset poistetaan.",
+      "confirm-description_other": "Tämä poistaa pysyvästi {{count}} muistiinpanoa tunnisteella #{{tag}}. Myös liitteet, linkit ja viittaukset poistetaan.",
+      "confirm-description-with-subtags_one": "Tämä poistaa pysyvästi {{count}} muistiinpanon tunnisteen #{{tag}} ja sen alatunnisteiden alta. Myös liitteet, linkit ja viittaukset poistetaan.",
+      "confirm-description-with-subtags_other": "Tämä poistaa pysyvästi {{count}} muistiinpanoa tunnisteen #{{tag}} ja sen alatunnisteiden alta. Myös liitteet, linkit ja viittaukset poistetaan.",
+      "include-subtags_one": "Sisällytä {{count}} alatunniste",
+      "include-subtags_other": "Sisällytä {{count}} alatunnistetta",
+      "success_one": "Poistettiin #{{tag}} ja {{count}} muistiinpano",
+      "success_other": "Poistettiin #{{tag}} ja {{count}} muistiinpanoa"
+    }
   }
 }

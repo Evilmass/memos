@@ -546,7 +546,21 @@
     "full-width": "Pilns platums",
     "full-width-hint": "Piezīmes izmanto visu loga platumu gan sarakstos, gan savā lapā.",
     "include-comments": "Iekļaut komentārus",
-    "include-comments-hint": "Sarakstos rādīt komentārus kopā ar piezīmēm."
+    "include-comments-hint": "Sarakstos rādīt komentārus kopā ar piezīmēm.",
+    "batch": {
+      "select": "Atlasīt",
+      "select-memo": "Atlasīt piezīmi",
+      "toolbar": "Masveida darbības",
+      "select-all": "Atlasīt visu",
+      "deselect-all": "Noņemt atlasi",
+      "selected-count_one": "Atlasīts {{count}} no {{total}}",
+      "selected-count_other": "Atlasīti {{count}} no {{total}}",
+      "delete-confirm_one": "Dzēst {{count}} atlasīto piezīmi?",
+      "delete-confirm_other": "Dzēst {{count}} atlasītās piezīmes?",
+      "delete-success_one": "Dzēsta {{count}} piezīme",
+      "delete-success_other": "Dzēstas {{count}} piezīmes",
+      "delete-partial-error": "Dzēstas {{deleted}} piezīmes, bet {{failed}} neizdevās dzēst."
+    }
   },
   "message": {
     "archived-successfully": "Veiksmīgi arhivēts",
@@ -1561,5 +1575,23 @@
     "back": "Atpakaļ {{seconds}} sekundes",
     "forward": "Uz priekšu {{seconds}} sekundes",
     "speed": "Atskaņošanas ātrums {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Darbības birkai #{{tag}}",
+      "action": "Dzēst birku",
+      "confirm-title": "Dzēst birku #{{tag}}?",
+      "counting": "Skaita atbilstošās piezīmes…",
+      "load-error": "Neizdevās ielādēt šīs birkas piezīmes.",
+      "no-deletable-memos": "Nav piezīmju ar šo birku, ko varat dzēst.",
+      "confirm-description_one": "Tas neatgriezeniski dzēsīs {{count}} piezīmi ar birku #{{tag}}. Pielikumi, saites un atsauces arī tiks noņemtas.",
+      "confirm-description_other": "Tas neatgriezeniski dzēsīs {{count}} piezīmes ar birku #{{tag}}. Pielikumi, saites un atsauces arī tiks noņemtas.",
+      "confirm-description-with-subtags_one": "Tas neatgriezeniski dzēsīs {{count}} piezīmi zem #{{tag}} un tās apakšbirkām. Pielikumi, saites un atsauces arī tiks noņemtas.",
+      "confirm-description-with-subtags_other": "Tas neatgriezeniski dzēsīs {{count}} piezīmes zem #{{tag}} un tās apakšbirkām. Pielikumi, saites un atsauces arī tiks noņemtas.",
+      "include-subtags_one": "Iekļaut {{count}} apakšbirku",
+      "include-subtags_other": "Iekļaut {{count}} apakšbirkas",
+      "success_one": "Dzēsta #{{tag}} un {{count}} piezīme",
+      "success_other": "Dzēsta #{{tag}} un {{count}} piezīmes"
+    }
   }
 }

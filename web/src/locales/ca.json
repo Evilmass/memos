@@ -508,7 +508,21 @@
     "full-width": "Amplada completa",
     "full-width-hint": "Els memos ocupen tota l'amplada de la finestra, a les llistes i a la seva pròpia pàgina.",
     "include-comments": "Inclou els comentaris",
-    "include-comments-hint": "Mostra els comentaris juntament amb els memos a les llistes."
+    "include-comments-hint": "Mostra els comentaris juntament amb els memos a les llistes.",
+    "batch": {
+      "select": "Selecciona",
+      "select-memo": "Selecciona la nota",
+      "toolbar": "Accions en lot",
+      "select-all": "Selecciona-ho tot",
+      "deselect-all": "Desselecciona-ho tot",
+      "selected-count_one": "{{count}} de {{total}} seleccionades",
+      "selected-count_other": "{{count}} de {{total}} seleccionades",
+      "delete-confirm_one": "Vols suprimir {{count}} nota seleccionada?",
+      "delete-confirm_other": "Vols suprimir {{count}} notes seleccionades?",
+      "delete-success_one": "S'ha suprimit {{count}} nota",
+      "delete-success_other": "S'han suprimit {{count}} notes",
+      "delete-partial-error": "S'han suprimit {{deleted}} notes, però {{failed}} no s'han pogut suprimir."
+    }
   },
   "message": {
     "archived-successfully": "Arxivat correctament",
@@ -1558,5 +1572,23 @@
     "back": "Enrere {{seconds}} segons",
     "forward": "Endavant {{seconds}} segons",
     "speed": "Velocitat de reproducció {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Accions per a #{{tag}}",
+      "action": "Suprimeix l'etiqueta",
+      "confirm-title": "Vols suprimir l'etiqueta #{{tag}}?",
+      "counting": "Comptant les notes coincidents…",
+      "load-error": "No s'han pogut carregar les notes d'aquesta etiqueta.",
+      "no-deletable-memos": "No hi ha cap nota que puguis suprimir amb aquesta etiqueta.",
+      "confirm-description_one": "Això suprimirà permanentment {{count}} nota amb l'etiqueta #{{tag}}. També s'eliminaran els fitxers adjunts, els enllaços i les referències.",
+      "confirm-description_other": "Això suprimirà permanentment {{count}} notes amb l'etiqueta #{{tag}}. També s'eliminaran els fitxers adjunts, els enllaços i les referències.",
+      "confirm-description-with-subtags_one": "Això suprimirà permanentment {{count}} nota sota #{{tag}} i les seves subetiquetes. També s'eliminaran els fitxers adjunts, els enllaços i les referències.",
+      "confirm-description-with-subtags_other": "Això suprimirà permanentment {{count}} notes sota #{{tag}} i les seves subetiquetes. També s'eliminaran els fitxers adjunts, els enllaços i les referències.",
+      "include-subtags_one": "Inclou {{count}} subetiqueta",
+      "include-subtags_other": "Inclou {{count}} subetiquetes",
+      "success_one": "S'ha suprimit #{{tag}} i {{count}} nota",
+      "success_other": "S'ha suprimit #{{tag}} i {{count}} notes"
+    }
   }
 }

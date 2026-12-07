@@ -507,7 +507,21 @@
     "full-width": "Full bredd",
     "full-width-hint": "Anteckningar använder hela fönstrets bredd, i listor och på sin egen sida.",
     "include-comments": "Inkludera kommentarer",
-    "include-comments-hint": "Visa kommentarer tillsammans med anteckningar i listor."
+    "include-comments-hint": "Visa kommentarer tillsammans med anteckningar i listor.",
+    "batch": {
+      "select": "Välj",
+      "select-memo": "Välj anteckning",
+      "toolbar": "Massåtgärder",
+      "select-all": "Välj alla",
+      "deselect-all": "Avmarkera alla",
+      "selected-count_one": "{{count}} av {{total}} valda",
+      "selected-count_other": "{{count}} av {{total}} valda",
+      "delete-confirm_one": "Ta bort {{count}} vald anteckning?",
+      "delete-confirm_other": "Ta bort {{count}} valda anteckningar?",
+      "delete-success_one": "Tog bort {{count}} anteckning",
+      "delete-success_other": "Tog bort {{count}} anteckningar",
+      "delete-partial-error": "Tog bort {{deleted}} anteckningar, men {{failed}} kunde inte tas bort."
+    }
   },
   "message": {
     "archived-successfully": "Arkiverad framgångsrikt",
@@ -1557,5 +1571,23 @@
     "back": "Bakåt {{seconds}} sekunder",
     "forward": "Framåt {{seconds}} sekunder",
     "speed": "Uppspelningshastighet {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Åtgärder för #{{tag}}",
+      "action": "Ta bort tagg",
+      "confirm-title": "Ta bort taggen #{{tag}}?",
+      "counting": "Räknar matchande anteckningar…",
+      "load-error": "Kunde inte läsa in anteckningar för denna tagg.",
+      "no-deletable-memos": "Inga anteckningar du kan ta bort matchar denna tagg.",
+      "confirm-description_one": "Detta tar permanent bort {{count}} anteckning med taggen #{{tag}}. Bilagor, länkar och referenser tas också bort.",
+      "confirm-description_other": "Detta tar permanent bort {{count}} anteckningar med taggen #{{tag}}. Bilagor, länkar och referenser tas också bort.",
+      "confirm-description-with-subtags_one": "Detta tar permanent bort {{count}} anteckning under #{{tag}} och dess undertaggar. Bilagor, länkar och referenser tas också bort.",
+      "confirm-description-with-subtags_other": "Detta tar permanent bort {{count}} anteckningar under #{{tag}} och dess undertaggar. Bilagor, länkar och referenser tas också bort.",
+      "include-subtags_one": "Inkludera {{count}} undertagg",
+      "include-subtags_other": "Inkludera {{count}} undertaggar",
+      "success_one": "Tog bort #{{tag}} och {{count}} anteckning",
+      "success_other": "Tog bort #{{tag}} och {{count}} anteckningar"
+    }
   }
 }

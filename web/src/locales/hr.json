@@ -508,7 +508,21 @@
     "full-width": "Puna širina",
     "full-width-hint": "Memoi koriste punu širinu prozora, na popisima i na vlastitoj stranici.",
     "include-comments": "Uključi komentare",
-    "include-comments-hint": "Prikaži komentare uz memoe na popisima."
+    "include-comments-hint": "Prikaži komentare uz memoe na popisima.",
+    "batch": {
+      "select": "Odaberi",
+      "select-memo": "Odaberi bilješku",
+      "toolbar": "Skupne radnje",
+      "select-all": "Odaberi sve",
+      "deselect-all": "Poništi odabir",
+      "selected-count_one": "Odabrano {{count}} od {{total}}",
+      "selected-count_other": "Odabrano {{count}} od {{total}}",
+      "delete-confirm_one": "Izbrisati {{count}} odabranu bilješku?",
+      "delete-confirm_other": "Izbrisati {{count}} odabranih bilješki?",
+      "delete-success_one": "Izbrisana {{count}} bilješka",
+      "delete-success_other": "Izbrisano {{count}} bilješki",
+      "delete-partial-error": "Izbrisano {{deleted}} bilješki, ali {{failed}} nije uspjelo."
+    }
   },
   "message": {
     "archived-successfully": "Uspješno arhivirano",
@@ -1561,5 +1575,23 @@
     "back": "Natrag {{seconds}} sekundi",
     "forward": "Naprijed {{seconds}} sekundi",
     "speed": "Brzina reprodukcije {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Radnje za #{{tag}}",
+      "action": "Izbriši oznaku",
+      "confirm-title": "Izbrisati oznaku #{{tag}}?",
+      "counting": "Brojanje podudarnih bilješki…",
+      "load-error": "Nije moguće učitati bilješke za ovu oznaku.",
+      "no-deletable-memos": "Nema bilješki koje možete izbrisati za ovu oznaku.",
+      "confirm-description_one": "Ovo će trajno izbrisati {{count}} bilješku s oznakom #{{tag}}. Privici, poveznice i reference također će biti uklonjeni.",
+      "confirm-description_other": "Ovo će trajno izbrisati {{count}} bilješki s oznakom #{{tag}}. Privici, poveznice i reference također će biti uklonjeni.",
+      "confirm-description-with-subtags_one": "Ovo će trajno izbrisati {{count}} bilješku pod #{{tag}} i njezinim podoznakama. Privici, poveznice i reference također će biti uklonjeni.",
+      "confirm-description-with-subtags_other": "Ovo će trajno izbrisati {{count}} bilješki pod #{{tag}} i njezinim podoznakama. Privici, poveznice i reference također će biti uklonjeni.",
+      "include-subtags_one": "Uključi {{count}} podoznaku",
+      "include-subtags_other": "Uključi {{count}} podoznaka",
+      "success_one": "Izbrisano #{{tag}} i {{count}} bilješka",
+      "success_other": "Izbrisano #{{tag}} i {{count}} bilješki"
+    }
   }
 }

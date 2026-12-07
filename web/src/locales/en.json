@@ -609,7 +609,21 @@
       "space-description": "Everyone in {{space}}"
     },
     "add-reaction": "Add reaction",
-    "remove-reaction": "Remove reaction"
+    "remove-reaction": "Remove reaction",
+    "batch": {
+      "select": "Select",
+      "select-memo": "Select memo",
+      "toolbar": "Batch actions",
+      "select-all": "Select all",
+      "deselect-all": "Deselect all",
+      "selected-count_one": "{{count}} of {{total}} selected",
+      "selected-count_other": "{{count}} of {{total}} selected",
+      "delete-confirm_one": "Delete {{count}} selected memo?",
+      "delete-confirm_other": "Delete {{count}} selected memos?",
+      "delete-success_one": "Deleted {{count}} memo",
+      "delete-success_other": "Deleted {{count}} memos",
+      "delete-partial-error": "Deleted {{deleted}} memos, but {{failed}} failed to delete."
+    }
   },
   "message": {
     "archived-successfully": "Archived successfully",
@@ -1557,5 +1571,23 @@
     "back": "Back {{seconds}} seconds",
     "forward": "Forward {{seconds}} seconds",
     "speed": "Playback speed {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Actions for #{{tag}}",
+      "action": "Delete tag",
+      "confirm-title": "Delete tag #{{tag}}?",
+      "counting": "Counting matching memos…",
+      "load-error": "Couldn't load memos for this tag.",
+      "no-deletable-memos": "No memos you can delete match this tag.",
+      "confirm-description_one": "This will permanently delete {{count}} memo tagged #{{tag}}. Attachments, links, and references will also be removed.",
+      "confirm-description_other": "This will permanently delete {{count}} memos tagged #{{tag}}. Attachments, links, and references will also be removed.",
+      "confirm-description-with-subtags_one": "This will permanently delete {{count}} memo under #{{tag}} and its subtags. Attachments, links, and references will also be removed.",
+      "confirm-description-with-subtags_other": "This will permanently delete {{count}} memos under #{{tag}} and its subtags. Attachments, links, and references will also be removed.",
+      "include-subtags_one": "Include {{count}} subtag",
+      "include-subtags_other": "Include {{count}} subtags",
+      "success_one": "Deleted #{{tag}} and {{count}} memo",
+      "success_other": "Deleted #{{tag}} and {{count}} memos"
+    }
   }
 }

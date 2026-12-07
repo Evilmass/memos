@@ -23,6 +23,7 @@ import { canQueueMemo, enqueueMemo, getOutboxUser, getPendingMemo, type QueuedFi
 import { requestOutboxDrain } from "@/lib/offline/outbox-drain";
 import { forgetUnavailableMemo } from "@/lib/offline/reading-copy";
 import { shouldRetry } from "@/lib/query-client";
+import { State } from "@/types/proto/api/common_pb";
 import type { ListMemosRequest, Memo, Reaction, SemanticSearchMemosRequest } from "@/types/proto/api/memo_service_pb";
 import {
   CreateMemoRequestSchema,
@@ -589,6 +590,141 @@ export function useDeleteMemo() {
       // Invalidate user stats
       queryClient.invalidateQueries({ queryKey: userKeys.stats() });
       // Memo deletion can remove or unlink associated attachments.
+      queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
+    },
+  });
+}
+
+const BATCH_LIST_PAGE_SIZE = 1000;
+const BATCH_DELETE_CONCURRENCY = 5;
+
+export interface ListMemosForFilterOptions {
+  state?: State;
+  filter?: string;
+  canDelete?: (memo: Memo) => boolean;
+  signal?: AbortSignal;
+}
+
+/** Paginates through all memos matching a filter and state, deduplicated by name. */
+export async function listMemosForFilter({ state, filter, canDelete, signal }: ListMemosForFilterOptions): Promise<Memo[]> {
+  const memos: Memo[] = [];
+  const seen = new Set<string>();
+  let pageToken = "";
+
+  do {
+    if (signal?.aborted) {
+      throw new DOMException("Aborted", "AbortError");
+    }
+    const response = await memoServiceClient.listMemos(
+      create(ListMemosRequestSchema, {
+        state: state ?? State.NORMAL,
+        filter: filter ?? "",
+        pageSize: BATCH_LIST_PAGE_SIZE,
+        pageToken,
+      }),
+      { signal },
+    );
+
+    for (const memo of response.memos) {
+      if (seen.has(memo.name)) continue;
+      seen.add(memo.name);
+      if (!canDelete || canDelete(memo)) {
+        memos.push(memo);
+      }
+    }
+    pageToken = response.nextPageToken;
+  } while (pageToken);
+
+  return memos;
+}
+
+export interface BatchDeleteMemoTarget {
+  name: string;
+  parent?: string;
+}
+
+export interface BatchDeleteMemosResult {
+  deleted: string[];
+  failed: Array<{ name: string; error: unknown }>;
+}
+
+/**
+ * Deletes multiple memos with bounded concurrency and refreshes caches once at the end.
+ * A memo that already vanished (for example a comment whose parent was deleted earlier in
+ * the same batch) counts as deleted rather than failing the batch.
+ */
+export function useBatchDeleteMemos() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (targets: BatchDeleteMemoTarget[]): Promise<BatchDeleteMemosResult> => {
+      const uniqueTargets: BatchDeleteMemoTarget[] = [];
+      const seen = new Set<string>();
+      for (const target of targets) {
+        if (!target.name || seen.has(target.name)) continue;
+        seen.add(target.name);
+        uniqueTargets.push(target);
+      }
+
+      const deleted: string[] = [];
+      const failed: Array<{ name: string; error: unknown }> = [];
+      let nextIndex = 0;
+
+      const runWorker = async () => {
+        while (nextIndex < uniqueTargets.length) {
+          const current = uniqueTargets[nextIndex++];
+          try {
+            await memoServiceClient.deleteMemo({ name: current.name });
+            deleted.push(current.name);
+          } catch (error) {
+            if (error instanceof ConnectError && error.code === Code.NotFound) {
+              deleted.push(current.name);
+            } else {
+              failed.push({ name: current.name, error });
+            }
+          }
+        }
+      };
+
+      const workerCount = Math.min(BATCH_DELETE_CONCURRENCY, uniqueTargets.length);
+      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+
+      return { deleted, failed };
+    },
+    onSuccess: async ({ deleted }, targets) => {
+      if (deleted.length === 0) return;
+
+      const deletedSet = new Set(deleted);
+      await queryClient.cancelQueries({
+        queryKey: memoKeys.all,
+        predicate: (query) => {
+          const detailKey = typeof query.queryKey[2] === "string" ? query.queryKey[2] : undefined;
+          if (detailKey && deletedSet.has(detailKey)) return true;
+          for (const memo of memosInQueryData(query.state.data)) {
+            if (deletedSet.has(memo.name)) return true;
+          }
+          return false;
+        },
+      });
+
+      for (const name of deleted) {
+        queryClient.setQueryData(memoKeys.detail(name), null);
+        await forgetUnavailableMemo(queryClient, name);
+      }
+
+      const affectedParents = new Set(
+        targets
+          .filter((target) => target.parent && deletedSet.has(target.name) && !deletedSet.has(target.parent))
+          .map((target) => target.parent as string),
+      );
+      for (const parent of affectedParents) {
+        queryClient.invalidateQueries({ queryKey: memoKeys.comments(parent) });
+        queryClient.invalidateQueries({ queryKey: memoKeys.detail(parent) });
+      }
+
+      queryClient.invalidateQueries({ queryKey: memoKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: [...memoKeys.all, "semanticSearch"] });
+      queryClient.invalidateQueries({ queryKey: userKeys.stats() });
       queryClient.invalidateQueries({ queryKey: attachmentKeys.lists() });
     },
   });

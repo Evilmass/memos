@@ -508,7 +508,21 @@
     "full-width": "Larghezza intera",
     "full-width-hint": "I memo occupano tutta la larghezza della finestra, negli elenchi e nella propria pagina.",
     "include-comments": "Includi commenti",
-    "include-comments-hint": "Mostra i commenti insieme ai memo negli elenchi."
+    "include-comments-hint": "Mostra i commenti insieme ai memo negli elenchi.",
+    "batch": {
+      "select": "Seleziona",
+      "select-memo": "Seleziona nota",
+      "toolbar": "Azioni multiple",
+      "select-all": "Seleziona tutto",
+      "deselect-all": "Deseleziona tutto",
+      "selected-count_one": "{{count}} di {{total}} selezionate",
+      "selected-count_other": "{{count}} di {{total}} selezionate",
+      "delete-confirm_one": "Eliminare {{count}} nota selezionata?",
+      "delete-confirm_other": "Eliminare {{count}} note selezionate?",
+      "delete-success_one": "{{count}} nota eliminata",
+      "delete-success_other": "{{count}} note eliminate",
+      "delete-partial-error": "{{deleted}} note eliminate, ma {{failed}} non sono state eliminate."
+    }
   },
   "message": {
     "archived-successfully": "Archiviato con successo",
@@ -1560,5 +1574,23 @@
     "back": "Indietro di {{seconds}} secondi",
     "forward": "Avanti di {{seconds}} secondi",
     "speed": "Velocità di riproduzione {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Azioni per #{{tag}}",
+      "action": "Elimina tag",
+      "confirm-title": "Eliminare il tag #{{tag}}?",
+      "counting": "Conteggio delle note corrispondenti…",
+      "load-error": "Impossibile caricare le note per questo tag.",
+      "no-deletable-memos": "Nessuna nota eliminabile corrisponde a questo tag.",
+      "confirm-description_one": "Questo eliminerà definitivamente {{count}} nota con il tag #{{tag}}. Anche allegati, link e riferimenti verranno rimossi.",
+      "confirm-description_other": "Questo eliminerà definitivamente {{count}} note con il tag #{{tag}}. Anche allegati, link e riferimenti verranno rimossi.",
+      "confirm-description-with-subtags_one": "Questo eliminerà definitivamente {{count}} nota sotto #{{tag}} e i suoi sottotag. Anche allegati, link e riferimenti verranno rimossi.",
+      "confirm-description-with-subtags_other": "Questo eliminerà definitivamente {{count}} note sotto #{{tag}} e i suoi sottotag. Anche allegati, link e riferimenti verranno rimossi.",
+      "include-subtags_one": "Includi {{count}} sottotag",
+      "include-subtags_other": "Includi {{count}} sottotag",
+      "success_one": "Eliminato #{{tag}} e {{count}} nota",
+      "success_other": "Eliminato #{{tag}} e {{count}} note"
+    }
   }
 }

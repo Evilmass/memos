@@ -507,7 +507,21 @@
     "full-width": "Full bredde",
     "full-width-hint": "Memoer bruker hele vindusbredden, i lister og på sin egen side.",
     "include-comments": "Inkluder kommentarer",
-    "include-comments-hint": "Vis kommentarer sammen med memoer i lister."
+    "include-comments-hint": "Vis kommentarer sammen med memoer i lister.",
+    "batch": {
+      "select": "Velg",
+      "select-memo": "Velg notat",
+      "toolbar": "Massehandlinger",
+      "select-all": "Velg alle",
+      "deselect-all": "Fjern valg",
+      "selected-count_one": "{{count}} av {{total}} valgt",
+      "selected-count_other": "{{count}} av {{total}} valgt",
+      "delete-confirm_one": "Slette {{count}} valgt notat?",
+      "delete-confirm_other": "Slette {{count}} valgte notater?",
+      "delete-success_one": "Slettet {{count}} notat",
+      "delete-success_other": "Slettet {{count}} notater",
+      "delete-partial-error": "Slettet {{deleted}} notater, men {{failed}} kunne ikke slettes."
+    }
   },
   "message": {
     "archived-successfully": "Arkivering vellykket",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} sekunder tilbake",
     "forward": "{{seconds}} sekunder frem",
     "speed": "Avspillingshastighet {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Handlinger for #{{tag}}",
+      "action": "Slett tagg",
+      "confirm-title": "Slette taggen #{{tag}}?",
+      "counting": "Teller samsvarende notater…",
+      "load-error": "Kunne ikke laste notater for denne taggen.",
+      "no-deletable-memos": "Ingen notater du kan slette samsvarer med denne taggen.",
+      "confirm-description_one": "Dette vil permanent slette {{count}} notat med taggen #{{tag}}. Vedlegg, lenker og referanser blir også fjernet.",
+      "confirm-description_other": "Dette vil permanent slette {{count}} notater med taggen #{{tag}}. Vedlegg, lenker og referanser blir også fjernet.",
+      "confirm-description-with-subtags_one": "Dette vil permanent slette {{count}} notat under #{{tag}} og undertaggene. Vedlegg, lenker og referanser blir også fjernet.",
+      "confirm-description-with-subtags_other": "Dette vil permanent slette {{count}} notater under #{{tag}} og undertaggene. Vedlegg, lenker og referanser blir også fjernet.",
+      "include-subtags_one": "Inkluder {{count}} undertagg",
+      "include-subtags_other": "Inkluder {{count}} undertagger",
+      "success_one": "Slettet #{{tag}} og {{count}} notat",
+      "success_other": "Slettet #{{tag}} og {{count}} notater"
+    }
   }
 }

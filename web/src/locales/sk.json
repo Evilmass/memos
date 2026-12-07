@@ -547,7 +547,21 @@
     "full-width": "Plná šírka",
     "full-width-hint": "Poznámky využívajú celú šírku okna, v zoznamoch aj na vlastnej stránke.",
     "include-comments": "Zahrnúť komentáre",
-    "include-comments-hint": "Zobraziť komentáre v zoznamoch spolu s poznámkami."
+    "include-comments-hint": "Zobraziť komentáre v zoznamoch spolu s poznámkami.",
+    "batch": {
+      "select": "Vybrať",
+      "select-memo": "Vybrať poznámku",
+      "toolbar": "Hromadné akcie",
+      "select-all": "Vybrať všetko",
+      "deselect-all": "Zrušiť výber",
+      "selected-count_one": "Vybraných {{count}} z {{total}}",
+      "selected-count_other": "Vybraných {{count}} z {{total}}",
+      "delete-confirm_one": "Odstrániť {{count}} vybranú poznámku?",
+      "delete-confirm_other": "Odstrániť {{count}} vybraných poznámok?",
+      "delete-success_one": "Odstránená {{count}} poznámka",
+      "delete-success_other": "Odstránených {{count}} poznámok",
+      "delete-partial-error": "Odstránených {{deleted}} poznámok, ale {{failed}} sa nepodarilo odstrániť."
+    }
   },
   "message": {
     "archived-successfully": "Úspešne archivované",
@@ -1565,5 +1579,23 @@
     "back": "Späť o {{seconds}} sekúnd",
     "forward": "Dopredu o {{seconds}} sekúnd",
     "speed": "Rýchlosť prehrávania {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Akcie pre #{{tag}}",
+      "action": "Odstrániť štítok",
+      "confirm-title": "Odstrániť štítok #{{tag}}?",
+      "counting": "Počítanie zodpovedajúcich poznámok…",
+      "load-error": "Nepodarilo sa načítať poznámky pre tento štítok.",
+      "no-deletable-memos": "Žiadne poznámky, ktoré môžete odstrániť, nezodpovedajú tomuto štítku.",
+      "confirm-description_one": "Týmto natrvalo odstránite {{count}} poznámku so štítkom #{{tag}}. Prílohy, odkazy a referencie budú tiež odstránené.",
+      "confirm-description_other": "Týmto natrvalo odstránite {{count}} poznámok so štítkom #{{tag}}. Prílohy, odkazy a referencie budú tiež odstránené.",
+      "confirm-description-with-subtags_one": "Týmto natrvalo odstránite {{count}} poznámku pod štítkom #{{tag}} a jeho podštítkami. Prílohy, odkazy a referencie budú tiež odstránené.",
+      "confirm-description-with-subtags_other": "Týmto natrvalo odstránite {{count}} poznámok pod štítkom #{{tag}} a jeho podštítkami. Prílohy, odkazy a referencie budú tiež odstránené.",
+      "include-subtags_one": "Zahrnúť {{count}} podštítok",
+      "include-subtags_other": "Zahrnúť {{count}} podštítkov",
+      "success_one": "Odstránený #{{tag}} a {{count}} poznámka",
+      "success_other": "Odstránený #{{tag}} a {{count}} poznámok"
+    }
   }
 }

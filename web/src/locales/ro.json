@@ -546,7 +546,21 @@
     "full-width": "Lățime completă",
     "full-width-hint": "Notele folosesc toată lățimea ferestrei, în liste și pe propria pagină.",
     "include-comments": "Include comentariile",
-    "include-comments-hint": "Afișează comentariile împreună cu notele în liste."
+    "include-comments-hint": "Afișează comentariile împreună cu notele în liste.",
+    "batch": {
+      "select": "Selectează",
+      "select-memo": "Selectează nota",
+      "toolbar": "Acțiuni în bloc",
+      "select-all": "Selectează tot",
+      "deselect-all": "Deselectează tot",
+      "selected-count_one": "{{count}} din {{total}} selectate",
+      "selected-count_other": "{{count}} din {{total}} selectate",
+      "delete-confirm_one": "Ștergi {{count}} notă selectată?",
+      "delete-confirm_other": "Ștergi {{count}} note selectate?",
+      "delete-success_one": "S-a șters {{count}} notă",
+      "delete-success_other": "S-au șters {{count}} note",
+      "delete-partial-error": "S-au șters {{deleted}} note, dar {{failed}} nu au putut fi șterse."
+    }
   },
   "message": {
     "archived-successfully": "Arhivat cu succes",
@@ -1561,5 +1575,23 @@
     "back": "Înapoi {{seconds}} secunde",
     "forward": "Înainte {{seconds}} secunde",
     "speed": "Viteză de redare {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Acțiuni pentru #{{tag}}",
+      "action": "Șterge eticheta",
+      "confirm-title": "Ștergi eticheta #{{tag}}?",
+      "counting": "Se numără notele potrivite…",
+      "load-error": "Nu s-au putut încărca notele pentru această etichetă.",
+      "no-deletable-memos": "Nu există note pe care le poți șterge pentru această etichetă.",
+      "confirm-description_one": "Aceasta va șterge permanent {{count}} notă cu eticheta #{{tag}}. Atașamentele, linkurile și referințele vor fi de asemenea eliminate.",
+      "confirm-description_other": "Aceasta va șterge permanent {{count}} note cu eticheta #{{tag}}. Atașamentele, linkurile și referințele vor fi de asemenea eliminate.",
+      "confirm-description-with-subtags_one": "Aceasta va șterge permanent {{count}} notă sub #{{tag}} și subetichetele sale. Atașamentele, linkurile și referințele vor fi de asemenea eliminate.",
+      "confirm-description-with-subtags_other": "Aceasta va șterge permanent {{count}} note sub #{{tag}} și subetichetele sale. Atașamentele, linkurile și referințele vor fi de asemenea eliminate.",
+      "include-subtags_one": "Include {{count}} subetichetă",
+      "include-subtags_other": "Include {{count}} subetichete",
+      "success_one": "S-a șters #{{tag}} și {{count}} notă",
+      "success_other": "S-a șters #{{tag}} și {{count}} note"
+    }
   }
 }

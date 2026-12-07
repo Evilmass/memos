@@ -464,7 +464,21 @@
     "full-width": "تمام عرض",
     "full-width-hint": "یادداشت‌ها از تمام عرض پنجره استفاده می‌کنند، در فهرست‌ها و در صفحهٔ خودشان.",
     "include-comments": "شامل نظرات",
-    "include-comments-hint": "نمایش نظرات در کنار یادداشت‌ها در فهرست‌ها."
+    "include-comments-hint": "نمایش نظرات در کنار یادداشت‌ها در فهرست‌ها.",
+    "batch": {
+      "select": "انتخاب",
+      "select-memo": "انتخاب یادداشت",
+      "toolbar": "عملیات گروهی",
+      "select-all": "انتخاب همه",
+      "deselect-all": "لغو انتخاب همه",
+      "selected-count_one": "{{count}} از {{total}} انتخاب شده",
+      "selected-count_other": "{{count}} از {{total}} انتخاب شده",
+      "delete-confirm_one": "{{count}} یادداشت انتخاب‌شده حذف شود؟",
+      "delete-confirm_other": "{{count}} یادداشت انتخاب‌شده حذف شوند؟",
+      "delete-success_one": "{{count}} یادداشت حذف شد",
+      "delete-success_other": "{{count}} یادداشت حذف شدند",
+      "delete-partial-error": "{{deleted}} یادداشت حذف شد، اما حذف {{failed}} مورد ناموفق بود."
+    }
   },
   "message": {
     "archived-successfully": "با موفقیت آرشیو شد",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} ثانیه عقب",
     "forward": "{{seconds}} ثانیه جلو",
     "speed": "سرعت پخش {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "عملیات برای #{{tag}}",
+      "action": "حذف برچسب",
+      "confirm-title": "برچسب #{{tag}} حذف شود؟",
+      "counting": "در حال شمارش یادداشت‌های مطابق…",
+      "load-error": "بارگذاری یادداشت‌های این برچسب ممکن نشد.",
+      "no-deletable-memos": "هیچ یادداشت قابل حذفی با این برچسب مطابقت ندارد.",
+      "confirm-description_one": "این کار {{count}} یادداشت با برچسب #{{tag}} را برای همیشه حذف می‌کند. پیوست‌ها، پیوندها و ارجاع‌ها نیز حذف می‌شوند.",
+      "confirm-description_other": "این کار {{count}} یادداشت با برچسب #{{tag}} را برای همیشه حذف می‌کند. پیوست‌ها، پیوندها و ارجاع‌ها نیز حذف می‌شوند.",
+      "confirm-description-with-subtags_one": "این کار {{count}} یادداشت زیر #{{tag}} و زیربرچسب‌های آن را برای همیشه حذف می‌کند. پیوست‌ها، پیوندها و ارجاع‌ها نیز حذف می‌شوند.",
+      "confirm-description-with-subtags_other": "این کار {{count}} یادداشت زیر #{{tag}} و زیربرچسب‌های آن را برای همیشه حذف می‌کند. پیوست‌ها، پیوندها و ارجاع‌ها نیز حذف می‌شوند.",
+      "include-subtags_one": "شامل {{count}} زیربرچسب",
+      "include-subtags_other": "شامل {{count}} زیربرچسب",
+      "success_one": "#{{tag}} و {{count}} یادداشت حذف شد",
+      "success_other": "#{{tag}} و {{count}} یادداشت حذف شدند"
+    }
   }
 }

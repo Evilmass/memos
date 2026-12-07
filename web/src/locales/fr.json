@@ -508,7 +508,21 @@
     "full-width": "Pleine largeur",
     "full-width-hint": "Les mémos occupent toute la largeur de la fenêtre, dans les listes et sur leur propre page.",
     "include-comments": "Inclure les commentaires",
-    "include-comments-hint": "Afficher les commentaires avec les mémos dans les listes."
+    "include-comments-hint": "Afficher les commentaires avec les mémos dans les listes.",
+    "batch": {
+      "select": "Sélectionner",
+      "select-memo": "Sélectionner la note",
+      "toolbar": "Actions groupées",
+      "select-all": "Tout sélectionner",
+      "deselect-all": "Tout désélectionner",
+      "selected-count_one": "{{count}} sur {{total}} sélectionnée",
+      "selected-count_other": "{{count}} sur {{total}} sélectionnées",
+      "delete-confirm_one": "Supprimer {{count}} note sélectionnée ?",
+      "delete-confirm_other": "Supprimer {{count}} notes sélectionnées ?",
+      "delete-success_one": "{{count}} note supprimée",
+      "delete-success_other": "{{count}} notes supprimées",
+      "delete-partial-error": "{{deleted}} notes supprimées, mais {{failed}} n'ont pas pu être supprimées."
+    }
   },
   "message": {
     "archived-successfully": "Archivé avec succès",
@@ -1560,5 +1574,23 @@
     "back": "Reculer de {{seconds}} secondes",
     "forward": "Avancer de {{seconds}} secondes",
     "speed": "Vitesse de lecture {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Actions pour #{{tag}}",
+      "action": "Supprimer l'étiquette",
+      "confirm-title": "Supprimer l'étiquette #{{tag}} ?",
+      "counting": "Comptage des notes correspondantes…",
+      "load-error": "Impossible de charger les notes pour cette étiquette.",
+      "no-deletable-memos": "Aucune note supprimable ne correspond à cette étiquette.",
+      "confirm-description_one": "Cela supprimera définitivement {{count}} note portant l'étiquette #{{tag}}. Les pièces jointes, liens et références seront également supprimés.",
+      "confirm-description_other": "Cela supprimera définitivement {{count}} notes portant l'étiquette #{{tag}}. Les pièces jointes, liens et références seront également supprimés.",
+      "confirm-description-with-subtags_one": "Cela supprimera définitivement {{count}} note sous #{{tag}} et ses sous-étiquettes. Les pièces jointes, liens et références seront également supprimés.",
+      "confirm-description-with-subtags_other": "Cela supprimera définitivement {{count}} notes sous #{{tag}} et ses sous-étiquettes. Les pièces jointes, liens et références seront également supprimés.",
+      "include-subtags_one": "Inclure {{count}} sous-étiquette",
+      "include-subtags_other": "Inclure {{count}} sous-étiquettes",
+      "success_one": "#{{tag}} et {{count}} note supprimées",
+      "success_other": "#{{tag}} et {{count}} notes supprimées"
+    }
   }
 }

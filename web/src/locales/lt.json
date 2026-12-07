@@ -547,7 +547,21 @@
     "full-width": "Visas plotis",
     "full-width-hint": "Atmintinės naudoja visą lango plotį sąrašuose ir savo puslapyje.",
     "include-comments": "Įtraukti komentarus",
-    "include-comments-hint": "Sąrašuose rodyti komentarus kartu su atmintinėmis."
+    "include-comments-hint": "Sąrašuose rodyti komentarus kartu su atmintinėmis.",
+    "batch": {
+      "select": "Pasirinkti",
+      "select-memo": "Pasirinkti užrašą",
+      "toolbar": "Masiniai veiksmai",
+      "select-all": "Pasirinkti visus",
+      "deselect-all": "Atžymėti visus",
+      "selected-count_one": "Pasirinkta {{count}} iš {{total}}",
+      "selected-count_other": "Pasirinkta {{count}} iš {{total}}",
+      "delete-confirm_one": "Ištrinti {{count}} pasirinktą užrašą?",
+      "delete-confirm_other": "Ištrinti {{count}} pasirinktus užrašus?",
+      "delete-success_one": "Ištrintas {{count}} užrašas",
+      "delete-success_other": "Ištrinti {{count}} užrašai",
+      "delete-partial-error": "Ištrinti {{deleted}} užrašai, bet {{failed}} nepavyko ištrinti."
+    }
   },
   "message": {
     "archived-successfully": "Sėkmingai suarchyvuota",
@@ -1565,5 +1579,23 @@
     "back": "Atgal {{seconds}} sekundžių",
     "forward": "Pirmyn {{seconds}} sekundžių",
     "speed": "Atkūrimo greitis {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Veiksmai žymai #{{tag}}",
+      "action": "Ištrinti žymą",
+      "confirm-title": "Ištrinti žymą #{{tag}}?",
+      "counting": "Skaičiuojami atitinkantys užrašai…",
+      "load-error": "Nepavyko įkelti šios žymos užrašų.",
+      "no-deletable-memos": "Nėra užrašų, kuriuos galėtumėte ištrinti su šia žyma.",
+      "confirm-description_one": "Bus negrįžtamai ištrintas {{count}} užrašas su žyma #{{tag}}. Taip pat bus pašalinti priedai, nuorodos ir sąsajos.",
+      "confirm-description_other": "Bus negrįžtamai ištrinti {{count}} užrašai su žyma #{{tag}}. Taip pat bus pašalinti priedai, nuorodos ir sąsajos.",
+      "confirm-description-with-subtags_one": "Bus negrįžtamai ištrintas {{count}} užrašas su žyma #{{tag}} ir jos požymėmis. Taip pat bus pašalinti priedai, nuorodos ir sąsajos.",
+      "confirm-description-with-subtags_other": "Bus negrįžtamai ištrinti {{count}} užrašai su žyma #{{tag}} ir jos požymėmis. Taip pat bus pašalinti priedai, nuorodos ir sąsajos.",
+      "include-subtags_one": "Įtraukti {{count}} požymę",
+      "include-subtags_other": "Įtraukti {{count}} požymes",
+      "success_one": "Ištrinta #{{tag}} ir {{count}} užrašas",
+      "success_other": "Ištrinta #{{tag}} ir {{count}} užrašai"
+    }
   }
 }

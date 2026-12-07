@@ -509,7 +509,21 @@
     "full-width": "Polna širina",
     "full-width-hint": "Beležke uporabljajo celotno širino okna, v seznamih in na svoji strani.",
     "include-comments": "Vključi komentarje",
-    "include-comments-hint": "V seznamih prikaži komentarje skupaj z beležkami."
+    "include-comments-hint": "V seznamih prikaži komentarje skupaj z beležkami.",
+    "batch": {
+      "select": "Izberi",
+      "select-memo": "Izberi zapisek",
+      "toolbar": "Skupinska dejanja",
+      "select-all": "Izberi vse",
+      "deselect-all": "Prekliči izbor",
+      "selected-count_one": "Izbran {{count}} od {{total}}",
+      "selected-count_other": "Izbranih {{count}} od {{total}}",
+      "delete-confirm_one": "Izbrišem {{count}} izbran zapisek?",
+      "delete-confirm_other": "Izbrišem {{count}} izbranih zapiskov?",
+      "delete-success_one": "Izbrisan {{count}} zapisek",
+      "delete-success_other": "Izbrisanih {{count}} zapiskov",
+      "delete-partial-error": "Izbrisanih {{deleted}} zapiskov, vendar {{failed}} ni bilo mogoče izbrisati."
+    }
   },
   "message": {
     "archived-successfully": "Uspešno arhivirano",
@@ -1565,5 +1579,23 @@
     "back": "Nazaj za {{seconds}} sekund",
     "forward": "Naprej za {{seconds}} sekund",
     "speed": "Hitrost predvajanja {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Dejanja za #{{tag}}",
+      "action": "Izbriši oznako",
+      "confirm-title": "Izbrišem oznako #{{tag}}?",
+      "counting": "Štetje ujemajočih se zapiskov…",
+      "load-error": "Zapiskov za to oznako ni bilo mogoče naložiti.",
+      "no-deletable-memos": "Ni zapiskov s to oznako, ki bi jih lahko izbrisali.",
+      "confirm-description_one": "S tem boste trajno izbrisali {{count}} zapisek z oznako #{{tag}}. Odstranjene bodo tudi priloge, povezave in sklici.",
+      "confirm-description_other": "S tem boste trajno izbrisali {{count}} zapiskov z oznako #{{tag}}. Odstranjene bodo tudi priloge, povezave in sklici.",
+      "confirm-description-with-subtags_one": "S tem boste trajno izbrisali {{count}} zapisek pod #{{tag}} in njegovimi podoznakami. Odstranjene bodo tudi priloge, povezave in sklici.",
+      "confirm-description-with-subtags_other": "S tem boste trajno izbrisali {{count}} zapiskov pod #{{tag}} in njegovimi podoznakami. Odstranjene bodo tudi priloge, povezave in sklici.",
+      "include-subtags_one": "Vključi {{count}} podoznako",
+      "include-subtags_other": "Vključi {{count}} podoznak",
+      "success_one": "Izbrisano #{{tag}} in {{count}} zapisek",
+      "success_other": "Izbrisano #{{tag}} in {{count}} zapiskov"
+    }
   }
 }

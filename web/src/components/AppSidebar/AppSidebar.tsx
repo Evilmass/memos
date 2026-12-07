@@ -16,7 +16,7 @@ import {
   SquarePenIcon,
   Trash2Icon,
 } from "lucide-react";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MAP_MEMO_FILTER } from "@/components/MapView/useMapMemos";
 import { MemoDetailSidebar } from "@/components/MemoDetailSidebar";
@@ -35,10 +35,13 @@ import useMediaQuery from "@/hooks/useMediaQuery";
 import { useCommentScopeFilter } from "@/hooks/useMemoFilters";
 import { useNotifications } from "@/hooks/useUserQueries";
 import { combineCELFilters } from "@/lib/cel-filter";
+import { buildMemoCreatorFilter } from "@/lib/resource-names";
 import { cn } from "@/lib/utils";
 import { collectionNavigationPath, ROUTES } from "@/router/routes";
+import { State } from "@/types/proto/api/common_pb";
 import { User_Role, UserNotification_Status } from "@/types/proto/api/user_service_pb";
 import { useTranslate } from "@/utils/i18n";
+import { isSuperUser } from "@/utils/user";
 import CommonSidebarContent from "./CommonSidebarContent";
 import { getSidebarRouteKind } from "./routes";
 import SidebarAccount from "./SidebarAccount";
@@ -95,6 +98,20 @@ const CollectionSidebarContent = ({
   });
 
   const tagStateScope = isUserLevelCollection ? context : `${creatorUsername ?? "all"}${selectedSpaceName ? `:${selectedSpaceName}` : ""}`;
+  const canDeleteTags = Boolean(
+    currentUser && (isUserLevelCollection || !creatorUsername || creatorUsername === currentUser.username || isSuperUser(currentUser)),
+  );
+  const tagDeleteScope = useMemo(() => {
+    if (!canDeleteTags || !currentUser) return undefined;
+    const baseFilter =
+      isUserLevelCollection || creatorUsername || isSuperUser(currentUser)
+        ? statsFilter
+        : combineCELFilters(statsFilter, buildMemoCreatorFilter(currentUser.name));
+    return {
+      state: isUserLevelCollection ? State.ARCHIVED : State.NORMAL,
+      baseFilter,
+    };
+  }, [canDeleteTags, currentUser, isUserLevelCollection, creatorUsername, statsFilter]);
 
   return (
     <div className={SIDEBAR_SECTION_STACK_CLASSES}>
@@ -105,7 +122,7 @@ const CollectionSidebarContent = ({
       )}
       {/* Every collection route narrows the same way: views (yours, so signed-in only), days, tags. */}
       {currentUser && <ViewsSection />}
-      <TagsSection tagCount={tags} scope={tagStateScope} onSelect={() => setMobileOpen(false)} />
+      <TagsSection tagCount={tags} scope={tagStateScope} deleteScope={tagDeleteScope} onSelect={() => setMobileOpen(false)} />
     </div>
   );
 };

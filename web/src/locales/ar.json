@@ -468,7 +468,21 @@
     "full-width": "العرض الكامل",
     "full-width-hint": "تستخدم المذكرات كامل عرض النافذة، في القوائم وفي صفحتها الخاصة.",
     "include-comments": "تضمين التعليقات",
-    "include-comments-hint": "عرض التعليقات مع المذكرات في القوائم."
+    "include-comments-hint": "عرض التعليقات مع المذكرات في القوائم.",
+    "batch": {
+      "select": "تحديد",
+      "select-memo": "تحديد المذكرة",
+      "toolbar": "إجراءات جماعية",
+      "select-all": "تحديد الكل",
+      "deselect-all": "إلغاء تحديد الكل",
+      "selected-count_one": "تم تحديد {{count}} من {{total}}",
+      "selected-count_other": "تم تحديد {{count}} من {{total}}",
+      "delete-confirm_one": "هل تريد حذف {{count}} مذكرة محددة؟",
+      "delete-confirm_other": "هل تريد حذف {{count}} مذكرات محددة؟",
+      "delete-success_one": "تم حذف {{count}} مذكرة",
+      "delete-success_other": "تم حذف {{count}} مذكرات",
+      "delete-partial-error": "تم حذف {{deleted}} من المذكرات، ولكن فشل حذف {{failed}}."
+    }
   },
   "message": {
     "archived-successfully": "تمت الأرشفة بنجاح",
@@ -1573,5 +1587,23 @@
     "back": "الرجوع {{seconds}} ثوانٍ",
     "forward": "التقدم {{seconds}} ثوانٍ",
     "speed": "سرعة التشغيل {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "إجراءات لـ #{{tag}}",
+      "action": "حذف الوسم",
+      "confirm-title": "هل تريد حذف الوسم #{{tag}}؟",
+      "counting": "جارٍ عدّ المذكرات المطابقة…",
+      "load-error": "تعذّر تحميل المذكرات لهذا الوسم.",
+      "no-deletable-memos": "لا توجد مذكرات يمكنك حذفها تطابق هذا الوسم.",
+      "confirm-description_one": "سيؤدي هذا إلى حذف {{count}} مذكرة تحمل الوسم #{{tag}} نهائيًا، مع إزالة المرفقات والروابط والمراجع.",
+      "confirm-description_other": "سيؤدي هذا إلى حذف {{count}} مذكرات تحمل الوسم #{{tag}} نهائيًا، مع إزالة المرفقات والروابط والمراجع.",
+      "confirm-description-with-subtags_one": "سيؤدي هذا إلى حذف {{count}} مذكرة ضمن #{{tag}} ووسومه الفرعية نهائيًا، مع إزالة المرفقات والروابط والمراجع.",
+      "confirm-description-with-subtags_other": "سيؤدي هذا إلى حذف {{count}} مذكرات ضمن #{{tag}} ووسومه الفرعية نهائيًا، مع إزالة المرفقات والروابط والمراجع.",
+      "include-subtags_one": "تضمين {{count}} وسم فرعي",
+      "include-subtags_other": "تضمين {{count}} وسوم فرعية",
+      "success_one": "تم حذف #{{tag}} و {{count}} مذكرة",
+      "success_other": "تم حذف #{{tag}} و {{count}} مذكرات"
+    }
   }
 }

@@ -1,8 +1,9 @@
-import { Badge, Button, buttonClasses, Popover, Tooltip } from "@usememos/ui";
+import { Badge, Button, buttonClasses, Checkbox, Popover, Tooltip } from "@usememos/ui";
 import { CircleAlertIcon, CloudOffIcon, CloudUploadIcon, PencilLineIcon, RotateCwIcon, SmilePlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import OutboxDiscardDialog from "@/components/OutboxDiscardDialog";
+import { useMemoSelection } from "@/components/PagedMemoList/MemoSelectionContext";
 import RelativeTime from "@/components/RelativeTime";
 import { useNewMemo } from "@/contexts/NewMemoContext";
 import { useOutboxActions, useShowsAsWaiting } from "@/hooks/useOutbox";
@@ -33,6 +34,9 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
   const t = useTranslate();
 
   const { memo, creator, currentUser, parentPage, isArchived, readonly, pending, isEditing, openEditor } = useMemoViewContext();
+  const { isSelectionMode, isSelected, toggleSelect } = useMemoSelection();
+  const selectable = !readonly;
+  const selected = isSelectionMode && selectable && isSelected(memo.name);
   const location = useLocation();
   const { createTime, updateTime, displayTime: memoDisplayTime, isDisplayingUpdatedTime, relativeTimeFormat } = useMemoViewDerived();
   const { newMemoName } = useNewMemo();
@@ -74,6 +78,17 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
     // moves with what the header happens to show.
     <div className="flex h-6 w-full items-center justify-between gap-2">
       <div className="flex min-w-0 flex-1 items-center gap-2">
+        {isSelectionMode && selectable && (
+          <Checkbox
+            size="sm"
+            checked={selected}
+            aria-label={t("memo.batch.select-memo")}
+            onCheckedChange={(_checked, eventDetails) => {
+              const shiftKey = Boolean((eventDetails?.event as MouseEvent | undefined)?.shiftKey);
+              toggleSelect(memo.name, { shiftKey });
+            }}
+          />
+        )}
         {/* The time stays visible while the creator and Space badge can shrink and truncate. */}
         <div data-slot="memo-header-meta" className="flex min-w-0 items-center gap-1.5 overflow-hidden">
           {showsCreator && creator && <CreatorDisplay creator={creator} />}
@@ -89,7 +104,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
         {pending ? <SyncMark item={pending} /> : isNew && <NewBadge />}
       </div>
 
-      {pending ? (
+      {isSelectionMode ? null : pending ? (
         <PendingActions item={pending} />
       ) : (
         <SavedActions

@@ -545,7 +545,21 @@
     "full-width": "Fuld bredde",
     "full-width-hint": "Memoer bruger hele vinduets bredde, i lister og på deres egen side.",
     "include-comments": "Medtag kommentarer",
-    "include-comments-hint": "Vis kommentarer sammen med memoer i lister."
+    "include-comments-hint": "Vis kommentarer sammen med memoer i lister.",
+    "batch": {
+      "select": "Vælg",
+      "select-memo": "Vælg note",
+      "toolbar": "Massehandlinger",
+      "select-all": "Vælg alle",
+      "deselect-all": "Fravælg alle",
+      "selected-count_one": "{{count}} af {{total}} valgt",
+      "selected-count_other": "{{count}} af {{total}} valgt",
+      "delete-confirm_one": "Slet {{count}} valgt note?",
+      "delete-confirm_other": "Slet {{count}} valgte noter?",
+      "delete-success_one": "Slettede {{count}} note",
+      "delete-success_other": "Slettede {{count}} noter",
+      "delete-partial-error": "Slettede {{deleted}} noter, men {{failed}} kunne ikke slettes."
+    }
   },
   "message": {
     "archived-successfully": "Arkiveret",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} sekunder tilbage",
     "forward": "{{seconds}} sekunder frem",
     "speed": "Afspilningshastighed {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Handlinger for #{{tag}}",
+      "action": "Slet tag",
+      "confirm-title": "Slet tag #{{tag}}?",
+      "counting": "Tæller matchende noter…",
+      "load-error": "Kunne ikke indlæse noter for dette tag.",
+      "no-deletable-memos": "Ingen noter, du kan slette, matcher dette tag.",
+      "confirm-description_one": "Dette sletter permanent {{count}} note med tagget #{{tag}}. Vedhæftninger, links og referencer fjernes også.",
+      "confirm-description_other": "Dette sletter permanent {{count}} noter med tagget #{{tag}}. Vedhæftninger, links og referencer fjernes også.",
+      "confirm-description-with-subtags_one": "Dette sletter permanent {{count}} note under #{{tag}} og dets undertags. Vedhæftninger, links og referencer fjernes også.",
+      "confirm-description-with-subtags_other": "Dette sletter permanent {{count}} noter under #{{tag}} og dets undertags. Vedhæftninger, links og referencer fjernes også.",
+      "include-subtags_one": "Inkluder {{count}} undertag",
+      "include-subtags_other": "Inkluder {{count}} undertags",
+      "success_one": "Slettede #{{tag}} og {{count}} note",
+      "success_other": "Slettede #{{tag}} og {{count}} noter"
+    }
   }
 }

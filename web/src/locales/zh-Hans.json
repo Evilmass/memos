@@ -500,7 +500,21 @@
     "full-width": "全宽显示",
     "full-width-hint": "备忘录在列表和详情页中都使用窗口的全部宽度。",
     "include-comments": "包含评论",
-    "include-comments-hint": "在列表中同时显示评论和备忘录。"
+    "include-comments-hint": "在列表中同时显示评论和备忘录。",
+    "batch": {
+      "select": "批量选择",
+      "select-memo": "选择备忘录",
+      "toolbar": "批量操作",
+      "select-all": "全选",
+      "deselect-all": "取消全选",
+      "selected-count_one": "已选 {{count}} / {{total}}",
+      "selected-count_other": "已选 {{count}} / {{total}}",
+      "delete-confirm_one": "确定要删除选中的 {{count}} 条备忘录吗？",
+      "delete-confirm_other": "确定要删除选中的 {{count}} 条备忘录吗？",
+      "delete-success_one": "已删除 {{count}} 条备忘录",
+      "delete-success_other": "已删除 {{count}} 条备忘录",
+      "delete-partial-error": "已删除 {{deleted}} 条备忘录，但有 {{failed}} 条删除失败。"
+    }
   },
   "message": {
     "archived-successfully": "归档成功",
@@ -1557,5 +1571,23 @@
     "back": "后退 {{seconds}} 秒",
     "forward": "前进 {{seconds}} 秒",
     "speed": "播放速度 {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}} 的操作",
+      "action": "删除整个标签",
+      "confirm-title": "确定要删除标签 #{{tag}} 吗？",
+      "counting": "正在统计匹配的备忘录…",
+      "load-error": "无法加载该标签下的备忘录。",
+      "no-deletable-memos": "没有你可以删除的该标签备忘录。",
+      "confirm-description_one": "将永久删除带有 #{{tag}} 标签的 {{count}} 条备忘录，相关附件、链接和引用也会一并移除。",
+      "confirm-description_other": "将永久删除带有 #{{tag}} 标签的 {{count}} 条备忘录，相关附件、链接和引用也会一并移除。",
+      "confirm-description-with-subtags_one": "将永久删除 #{{tag}} 及其子标签下的 {{count}} 条备忘录，相关附件、链接和引用也会一并移除。",
+      "confirm-description-with-subtags_other": "将永久删除 #{{tag}} 及其子标签下的 {{count}} 条备忘录，相关附件、链接和引用也会一并移除。",
+      "include-subtags_one": "包含 {{count}} 个子标签",
+      "include-subtags_other": "包含 {{count}} 个子标签",
+      "success_one": "已删除 #{{tag}} 及 {{count}} 条备忘录",
+      "success_other": "已删除 #{{tag}} 及 {{count}} 条备忘录"
+    }
   }
 }

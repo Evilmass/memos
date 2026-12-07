@@ -546,7 +546,21 @@
     "full-width": "Пуна ширина",
     "full-width-hint": "Мемои користе пуну ширину прозора, на листама и на сопственој страници.",
     "include-comments": "Укључи коментаре",
-    "include-comments-hint": "Прикажи коментаре уз мемое на листама."
+    "include-comments-hint": "Прикажи коментаре уз мемое на листама.",
+    "batch": {
+      "select": "Изабери",
+      "select-memo": "Изабери белешку",
+      "toolbar": "Групне радње",
+      "select-all": "Изабери све",
+      "deselect-all": "Поништи избор",
+      "selected-count_one": "Изабрано {{count}} од {{total}}",
+      "selected-count_other": "Изабрано {{count}} од {{total}}",
+      "delete-confirm_one": "Обрисати {{count}} изабрану белешку?",
+      "delete-confirm_other": "Обрисати {{count}} изабраних белешки?",
+      "delete-success_one": "Обрисана {{count}} белешка",
+      "delete-success_other": "Обрисано {{count}} белешки",
+      "delete-partial-error": "Обрисано је {{deleted}} белешки, али {{failed}} није успело."
+    }
   },
   "message": {
     "archived-successfully": "Архивирано је успешно",
@@ -1561,5 +1575,23 @@
     "back": "Назад {{seconds}} секунди",
     "forward": "Напред {{seconds}} секунди",
     "speed": "Брзина репродукције {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Радње за #{{tag}}",
+      "action": "Обриши ознаку",
+      "confirm-title": "Обрисати ознаку #{{tag}}?",
+      "counting": "Бројање одговарајућих белешки…",
+      "load-error": "Није могуће учитати белешке за ову ознаку.",
+      "no-deletable-memos": "Нема белешки које можете обрисати са овом ознаком.",
+      "confirm-description_one": "Ово ће трајно обрисати {{count}} белешку са ознаком #{{tag}}. Прилози, везе и референце ће такође бити уклоњени.",
+      "confirm-description_other": "Ово ће трајно обрисати {{count}} белешки са ознаком #{{tag}}. Прилози, везе и референце ће такође бити уклоњени.",
+      "confirm-description-with-subtags_one": "Ово ће трајно обрисати {{count}} белешку под #{{tag}} и њеним подознакама. Прилози, везе и референце ће такође бити уклоњени.",
+      "confirm-description-with-subtags_other": "Ово ће трајно обрисати {{count}} белешки под #{{tag}} и њеним подознакама. Прилози, везе и референце ће такође бити уклоњени.",
+      "include-subtags_one": "Укључи {{count}} подознаку",
+      "include-subtags_other": "Укључи {{count}} подознака",
+      "success_one": "Обрисано #{{tag}} и {{count}} белешка",
+      "success_other": "Обрисано #{{tag}} и {{count}} белешки"
+    }
   }
 }

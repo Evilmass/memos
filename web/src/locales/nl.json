@@ -507,7 +507,21 @@
     "full-width": "Volledige breedte",
     "full-width-hint": "Memo's gebruiken de volledige breedte van het venster, in lijsten en op hun eigen pagina.",
     "include-comments": "Opmerkingen opnemen",
-    "include-comments-hint": "Toon opmerkingen samen met memo's in lijsten."
+    "include-comments-hint": "Toon opmerkingen samen met memo's in lijsten.",
+    "batch": {
+      "select": "Selecteren",
+      "select-memo": "Memo selecteren",
+      "toolbar": "Bulkacties",
+      "select-all": "Alles selecteren",
+      "deselect-all": "Selectie opheffen",
+      "selected-count_one": "{{count}} van {{total}} geselecteerd",
+      "selected-count_other": "{{count}} van {{total}} geselecteerd",
+      "delete-confirm_one": "{{count}} geselecteerde memo verwijderen?",
+      "delete-confirm_other": "{{count}} geselecteerde memo's verwijderen?",
+      "delete-success_one": "{{count}} memo verwijderd",
+      "delete-success_other": "{{count}} memo's verwijderd",
+      "delete-partial-error": "{{deleted}} memo's verwijderd, maar {{failed}} konden niet worden verwijderd."
+    }
   },
   "message": {
     "archived-successfully": "Succesvol gearchiveerd",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} seconden terug",
     "forward": "{{seconds}} seconden vooruit",
     "speed": "Afspeelsnelheid {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Acties voor #{{tag}}",
+      "action": "Tag verwijderen",
+      "confirm-title": "Tag #{{tag}} verwijderen?",
+      "counting": "Overeenkomende memo's tellen…",
+      "load-error": "Kan memo's voor deze tag niet laden.",
+      "no-deletable-memos": "Geen verwijderbare memo's komen overeen met deze tag.",
+      "confirm-description_one": "Hiermee wordt {{count}} memo met tag #{{tag}} permanent verwijderd. Bijlagen, links en verwijzingen worden ook verwijderd.",
+      "confirm-description_other": "Hiermee worden {{count}} memo's met tag #{{tag}} permanent verwijderd. Bijlagen, links en verwijzingen worden ook verwijderd.",
+      "confirm-description-with-subtags_one": "Hiermee wordt {{count}} memo onder #{{tag}} en subtags permanent verwijderd. Bijlagen, links en verwijzingen worden ook verwijderd.",
+      "confirm-description-with-subtags_other": "Hiermee worden {{count}} memo's onder #{{tag}} en subtags permanent verwijderd. Bijlagen, links en verwijzingen worden ook verwijderd.",
+      "include-subtags_one": "{{count}} subtag opnemen",
+      "include-subtags_other": "{{count}} subtags opnemen",
+      "success_one": "#{{tag}} en {{count}} memo verwijderd",
+      "success_other": "#{{tag}} en {{count}} memo's verwijderd"
+    }
   }
 }

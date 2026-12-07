@@ -579,7 +579,21 @@
     "full-width": "רוחב מלא",
     "full-width-hint": "הפתקים משתמשים בכל רוחב החלון, ברשימות ובעמוד שלהם.",
     "include-comments": "הכללת תגובות",
-    "include-comments-hint": "הצגת תגובות לצד פתקים ברשימות."
+    "include-comments-hint": "הצגת תגובות לצד פתקים ברשימות.",
+    "batch": {
+      "select": "בחירה",
+      "select-memo": "בחר פתק",
+      "toolbar": "פעולות מרובות",
+      "select-all": "בחר הכול",
+      "deselect-all": "בטל בחירה",
+      "selected-count_one": "נבחרו {{count}} מתוך {{total}}",
+      "selected-count_other": "נבחרו {{count}} מתוך {{total}}",
+      "delete-confirm_one": "למחוק {{count}} פתק שנבחר?",
+      "delete-confirm_other": "למחוק {{count}} פתקים שנבחרו?",
+      "delete-success_one": "נמחק פתק {{count}}",
+      "delete-success_other": "נמחקו {{count}} פתקים",
+      "delete-partial-error": "נמחקו {{deleted}} פתקים, אך מחיקת {{failed}} נכשלה."
+    }
   },
   "message": {
     "archived-successfully": "הועבר לארכיון בהצלחה",
@@ -1561,5 +1575,23 @@
     "back": "{{seconds}} שניות אחורה",
     "forward": "{{seconds}} שניות קדימה",
     "speed": "מהירות השמעה {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "פעולות עבור #{{tag}}",
+      "action": "מחק תגית",
+      "confirm-title": "למחוק את התגית #{{tag}}?",
+      "counting": "סופר פתקים תואמים…",
+      "load-error": "לא ניתן היה לטעון פתקים עבור תגית זו.",
+      "no-deletable-memos": "אין פתקים שתוכל למחוק שתואמים לתגית זו.",
+      "confirm-description_one": "פעולה זו תמחק לצמיתות פתק {{count}} עם התגית #{{tag}}. קבצים מצורפים, קישורים והפניות יוסרו גם כן.",
+      "confirm-description_other": "פעולה זו תמחק לצמיתות {{count}} פתקים עם התגית #{{tag}}. קבצים מצורפים, קישורים והפניות יוסרו גם כן.",
+      "confirm-description-with-subtags_one": "פעולה זו תמחק לצמיתות פתק {{count}} תחת #{{tag}} ותתי-התגיות שלו. קבצים מצורפים, קישורים והפניות יוסרו גם כן.",
+      "confirm-description-with-subtags_other": "פעולה זו תמחק לצמיתות {{count}} פתקים תחת #{{tag}} ותתי-התגיות שלו. קבצים מצורפים, קישורים והפניות יוסרו גם כן.",
+      "include-subtags_one": "כלול תת-תגית {{count}}",
+      "include-subtags_other": "כלול {{count}} תתי-תגיות",
+      "success_one": "נמחקו #{{tag}} ופתק {{count}}",
+      "success_other": "נמחקו #{{tag}} ו-{{count}} פתקים"
+    }
   }
 }

@@ -609,7 +609,21 @@
       "space-description": "{{space}}-এর সবাই"
     },
     "add-reaction": "প্রতিক্রিয়া যোগ করুন",
-    "remove-reaction": "প্রতিক্রিয়া সরান"
+    "remove-reaction": "প্রতিক্রিয়া সরান",
+    "batch": {
+      "select": "নির্বাচন করুন",
+      "select-memo": "মেমো নির্বাচন করুন",
+      "toolbar": "ব্যাচ কার্যক্রম",
+      "select-all": "সব নির্বাচন করুন",
+      "deselect-all": "নির্বাচন বাতিল করুন",
+      "selected-count_one": "{{total}} টির মধ্যে {{count}} টি নির্বাচিত",
+      "selected-count_other": "{{total}} টির মধ্যে {{count}} টি নির্বাচিত",
+      "delete-confirm_one": "নির্বাচিত {{count}} টি মেমো মুছবেন?",
+      "delete-confirm_other": "নির্বাচিত {{count}} টি মেমো মুছবেন?",
+      "delete-success_one": "{{count}} টি মেমো মুছে ফেলা হয়েছে",
+      "delete-success_other": "{{count}} টি মেমো মুছে ফেলা হয়েছে",
+      "delete-partial-error": "{{deleted}} টি মেমো মুছে ফেলা হয়েছে, তবে {{failed}} টি মুছতে ব্যর্থ হয়েছে।"
+    }
   },
   "message": {
     "archived-successfully": "সফলভাবে আর্কাইভ করা হয়েছে",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} সেকেন্ড পিছিয়ে যান",
     "forward": "{{seconds}} সেকেন্ড এগিয়ে যান",
     "speed": "প্লেব্যাক স্পিড {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "#{{tag}}-এর জন্য কার্যক্রম",
+      "action": "ট্যাগ মুছুন",
+      "confirm-title": "#{{tag}} ট্যাগ মুছবেন?",
+      "counting": "মিলে যাওয়া মেমো গণনা করা হচ্ছে…",
+      "load-error": "এই ট্যাগের মেমোগুলি লোড করা যায়নি।",
+      "no-deletable-memos": "এই ট্যাগের সাথে মিলে এমন কোনো মুছে ফেলাযোগ্য মেমো নেই।",
+      "confirm-description_one": "এটি #{{tag}} ট্যাগযুক্ত {{count}} টি মেমো স্থায়ীভাবে মুছে ফেলবে। সংযুক্তি, লিঙ্ক এবং রেফারেন্সও সরানো হবে।",
+      "confirm-description_other": "এটি #{{tag}} ট্যাগযুক্ত {{count}} টি মেমো স্থায়ীভাবে মুছে ফেলবে। সংযুক্তি, লিঙ্ক এবং রেফারেন্সও সরানো হবে।",
+      "confirm-description-with-subtags_one": "এটি #{{tag}} এবং এর সাবট্যাগের অধীনে {{count}} টি মেমো স্থায়ীভাবে মুছে ফেলবে। সংযুক্তি, লিঙ্ক এবং রেফারেন্সও সরানো হবে।",
+      "confirm-description-with-subtags_other": "এটি #{{tag}} এবং এর সাবট্যাগের অধীনে {{count}} টি মেমো স্থায়ীভাবে মুছে ফেলবে। সংযুক্তি, লিঙ্ক এবং রেফারেন্সও সরানো হবে।",
+      "include-subtags_one": "{{count}} টি সাবট্যাগ অন্তর্ভুক্ত করুন",
+      "include-subtags_other": "{{count}} টি সাবট্যাগ অন্তর্ভুক্ত করুন",
+      "success_one": "#{{tag}} এবং {{count}} টি মেমো মুছে ফেলা হয়েছে",
+      "success_other": "#{{tag}} এবং {{count}} টি মেমো মুছে ফেলা হয়েছে"
+    }
   }
 }

@@ -509,7 +509,21 @@
     "full-width": "На всю ширину",
     "full-width-hint": "Нотатки займають усю ширину вікна, у списках і на власній сторінці.",
     "include-comments": "Включати коментарі",
-    "include-comments-hint": "Показувати коментарі разом із нотатками у списках."
+    "include-comments-hint": "Показувати коментарі разом із нотатками у списках.",
+    "batch": {
+      "select": "Вибрати",
+      "select-memo": "Вибрати нотатку",
+      "toolbar": "Масові дії",
+      "select-all": "Вибрати все",
+      "deselect-all": "Зняти вибір",
+      "selected-count_one": "Вибрано {{count}} із {{total}}",
+      "selected-count_other": "Вибрано {{count}} із {{total}}",
+      "delete-confirm_one": "Видалити {{count}} вибрану нотатку?",
+      "delete-confirm_other": "Видалити {{count}} вибраних нотаток?",
+      "delete-success_one": "Видалено {{count}} нотатку",
+      "delete-success_other": "Видалено {{count}} нотаток",
+      "delete-partial-error": "Видалено {{deleted}} нотаток, але {{failed}} не вдалося видалити."
+    }
   },
   "message": {
     "archived-successfully": "Архівовано успішно",
@@ -1565,5 +1579,23 @@
     "back": "Назад на {{seconds}} секунд",
     "forward": "Вперед на {{seconds}} секунд",
     "speed": "Швидкість відтворення {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Дії для #{{tag}}",
+      "action": "Видалити тег",
+      "confirm-title": "Видалити тег #{{tag}}?",
+      "counting": "Підрахунок відповідних нотаток…",
+      "load-error": "Не вдалося завантажити нотатки для цього тегу.",
+      "no-deletable-memos": "Немає нотаток із цим тегом, які ви можете видалити.",
+      "confirm-description_one": "Це назавжди видалить {{count}} нотатку з тегом #{{tag}}. Вкладення, посилання та згадки також будуть видалені.",
+      "confirm-description_other": "Це назавжди видалить {{count}} нотаток із тегом #{{tag}}. Вкладення, посилання та згадки також будуть видалені.",
+      "confirm-description-with-subtags_one": "Це назавжди видалить {{count}} нотатку під #{{tag}} та його підтегами. Вкладення, посилання та згадки також будуть видалені.",
+      "confirm-description-with-subtags_other": "Це назавжди видалить {{count}} нотаток під #{{tag}} та його підтегами. Вкладення, посилання та згадки також будуть видалені.",
+      "include-subtags_one": "Включити {{count}} підтег",
+      "include-subtags_other": "Включити {{count}} підтегів",
+      "success_one": "Видалено #{{tag}} та {{count}} нотатку",
+      "success_other": "Видалено #{{tag}} та {{count}} нотаток"
+    }
   }
 }

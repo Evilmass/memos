@@ -509,7 +509,21 @@
     "full-width": "Pełna szerokość",
     "full-width-hint": "Notatki zajmują całą szerokość okna, na listach i na własnej stronie.",
     "include-comments": "Uwzględnij komentarze",
-    "include-comments-hint": "Pokazuj komentarze razem z notatkami na listach."
+    "include-comments-hint": "Pokazuj komentarze razem z notatkami na listach.",
+    "batch": {
+      "select": "Zaznacz",
+      "select-memo": "Zaznacz notatkę",
+      "toolbar": "Akcje zbiorcze",
+      "select-all": "Zaznacz wszystko",
+      "deselect-all": "Odznacz wszystko",
+      "selected-count_one": "Zaznaczono {{count}} z {{total}}",
+      "selected-count_other": "Zaznaczono {{count}} z {{total}}",
+      "delete-confirm_one": "Usunąć {{count}} zaznaczoną notatkę?",
+      "delete-confirm_other": "Usunąć {{count}} zaznaczonych notatek?",
+      "delete-success_one": "Usunięto {{count}} notatkę",
+      "delete-success_other": "Usunięto {{count}} notatek",
+      "delete-partial-error": "Usunięto {{deleted}} notatek, ale {{failed}} nie udało się usunąć."
+    }
   },
   "message": {
     "archived-successfully": "Zarchiwizowano pomyślnie",
@@ -1565,5 +1579,23 @@
     "back": "Do tyłu o {{seconds}} s",
     "forward": "Do przodu o {{seconds}} s",
     "speed": "Prędkość odtwarzania {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Akcje dla #{{tag}}",
+      "action": "Usuń tag",
+      "confirm-title": "Usunąć tag #{{tag}}?",
+      "counting": "Zliczanie pasujących notatek…",
+      "load-error": "Nie udało się wczytać notatek dla tego tagu.",
+      "no-deletable-memos": "Brak notatek do usunięcia pasujących do tego tagu.",
+      "confirm-description_one": "Spowoduje to trwałe usunięcie {{count}} notatki z tagiem #{{tag}}. Załączniki, linki i odniesienia również zostaną usunięte.",
+      "confirm-description_other": "Spowoduje to trwałe usunięcie {{count}} notatek z tagiem #{{tag}}. Załączniki, linki i odniesienia również zostaną usunięte.",
+      "confirm-description-with-subtags_one": "Spowoduje to trwałe usunięcie {{count}} notatki pod tagiem #{{tag}} i jego podtagami. Załączniki, linki i odniesienia również zostaną usunięte.",
+      "confirm-description-with-subtags_other": "Spowoduje to trwałe usunięcie {{count}} notatek pod tagiem #{{tag}} i jego podtagami. Załączniki, linki i odniesienia również zostaną usunięte.",
+      "include-subtags_one": "Uwzględnij {{count}} podtag",
+      "include-subtags_other": "Uwzględnij {{count}} podtagów",
+      "success_one": "Usunięto #{{tag}} i {{count}} notatkę",
+      "success_other": "Usunięto #{{tag}} i {{count}} notatek"
+    }
   }
 }

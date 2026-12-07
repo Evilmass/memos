@@ -509,7 +509,21 @@
     "full-width": "Plná šířka",
     "full-width-hint": "Poznámky využívají celou šířku okna, v seznamech i na vlastní stránce.",
     "include-comments": "Zahrnout komentáře",
-    "include-comments-hint": "Zobrazit komentáře v seznamech spolu s poznámkami."
+    "include-comments-hint": "Zobrazit komentáře v seznamech spolu s poznámkami.",
+    "batch": {
+      "select": "Vybrat",
+      "select-memo": "Vybrat poznámku",
+      "toolbar": "Hromadné akce",
+      "select-all": "Vybrat vše",
+      "deselect-all": "Zrušit výběr",
+      "selected-count_one": "Vybráno {{count}} z {{total}}",
+      "selected-count_other": "Vybráno {{count}} z {{total}}",
+      "delete-confirm_one": "Smazat {{count}} vybranou poznámku?",
+      "delete-confirm_other": "Smazat {{count}} vybraných poznámek?",
+      "delete-success_one": "Smazána {{count}} poznámka",
+      "delete-success_other": "Smazáno {{count}} poznámek",
+      "delete-partial-error": "Smazáno {{deleted}} poznámek, ale {{failed}} se nepodařilo smazat."
+    }
   },
   "message": {
     "archived-successfully": "Úspěšně archivováno",
@@ -1565,5 +1579,23 @@
     "back": "Zpět o {{seconds}} sekund",
     "forward": "Vpřed o {{seconds}} sekund",
     "speed": "Rychlost přehrávání {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Akce pro #{{tag}}",
+      "action": "Smazat štítek",
+      "confirm-title": "Smazat štítek #{{tag}}?",
+      "counting": "Počítání odpovídajících poznámek…",
+      "load-error": "Nepodařilo se načíst poznámky pro tento štítek.",
+      "no-deletable-memos": "Žádné poznámky, které můžete smazat, neodpovídají tomuto štítku.",
+      "confirm-description_one": "Tímto trvale smažete {{count}} poznámku se štítkem #{{tag}}. Přílohy, odkazy a reference budou také odstraněny.",
+      "confirm-description_other": "Tímto trvale smažete {{count}} poznámek se štítkem #{{tag}}. Přílohy, odkazy a reference budou také odstraněny.",
+      "confirm-description-with-subtags_one": "Tímto trvale smažete {{count}} poznámku pod štítkem #{{tag}} a jeho podštítky. Přílohy, odkazy a reference budou také odstraněny.",
+      "confirm-description-with-subtags_other": "Tímto trvale smažete {{count}} poznámek pod štítkem #{{tag}} a jeho podštítky. Přílohy, odkazy a reference budou také odstraněny.",
+      "include-subtags_one": "Zahrnout {{count}} podštítek",
+      "include-subtags_other": "Zahrnout {{count}} podštítků",
+      "success_one": "Smazán #{{tag}} a {{count}} poznámka",
+      "success_other": "Smazán #{{tag}} a {{count}} poznámek"
+    }
   }
 }

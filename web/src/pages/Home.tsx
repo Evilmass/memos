@@ -74,6 +74,7 @@ const Home = () => {
           contextFilter={contextFilter}
           showPending={canComposeInScope}
           pendingSpace={selectedSpaceName}
+          enableBatchActions={Boolean(user)}
           emptyState={
             <EmptyLine
               message={t("memo.no-memos-yet")}

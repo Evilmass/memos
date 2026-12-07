@@ -507,7 +507,21 @@
     "full-width": "სრული სიგანე",
     "full-width-hint": "მემოები იყენებს ფანჯრის სრულ სიგანეს სიებში და საკუთარ გვერდზე.",
     "include-comments": "კომენტარების ჩართვა",
-    "include-comments-hint": "სიებში კომენტარების ჩვენება მემოებთან ერთად."
+    "include-comments-hint": "სიებში კომენტარების ჩვენება მემოებთან ერთად.",
+    "batch": {
+      "select": "არჩევა",
+      "select-memo": "შენიშვნის არჩევა",
+      "toolbar": "ჯგუფური მოქმედებები",
+      "select-all": "ყველას არჩევა",
+      "deselect-all": "არჩევის გაუქმება",
+      "selected-count_one": "არჩეულია {{count}} / {{total}}",
+      "selected-count_other": "არჩეულია {{count}} / {{total}}",
+      "delete-confirm_one": "წაიშალოს {{count}} არჩეული შენიშვნა?",
+      "delete-confirm_other": "წაიშალოს {{count}} არჩეული შენიშვნა?",
+      "delete-success_one": "წაიშალა {{count}} შენიშვნა",
+      "delete-success_other": "წაიშალა {{count}} შენიშვნა",
+      "delete-partial-error": "წაიშალა {{deleted}} შენიშვნა, მაგრამ {{failed}} ვერ წაიშალა."
+    }
   },
   "message": {
     "archived-successfully": "წარმატებით დაარქივდა",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} წამით უკან",
     "forward": "{{seconds}} წამით წინ",
     "speed": "დაკვრის სიჩქარე {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "მოქმედებები #{{tag}}-სთვის",
+      "action": "ტეგის წაშლა",
+      "confirm-title": "წაიშალოს ტეგი #{{tag}}?",
+      "counting": "შესაბამისი შენიშვნების დათვლა…",
+      "load-error": "ამ ტეგის შენიშვნების ჩატვირთვა ვერ მოხერხდა.",
+      "no-deletable-memos": "ამ ტეგზე წასაშლელი შენიშვნები არ მოიძებნა.",
+      "confirm-description_one": "ეს სამუდამოდ წაშლის {{count}} შენიშვნას #{{tag}} ტეგით. ასევე წაიშლება მიმაგრებული ფაილები, ბმულები და მითითებები.",
+      "confirm-description_other": "ეს სამუდამოდ წაშლის {{count}} შენიშვნას #{{tag}} ტეგით. ასევე წაიშლება მიმაგრებული ფაილები, ბმულები და მითითებები.",
+      "confirm-description-with-subtags_one": "ეს სამუდამოდ წაშლის {{count}} შენიშვნას #{{tag}} და მისი ქვეტეგების ქვეშ. ასევე წაიშლება მიმაგრებული ფაილები, ბმულები და მითითებები.",
+      "confirm-description-with-subtags_other": "ეს სამუდამოდ წაშლის {{count}} შენიშვნას #{{tag}} და მისი ქვეტეგების ქვეშ. ასევე წაიშლება მიმაგრებული ფაილები, ბმულები და მითითებები.",
+      "include-subtags_one": "{{count}} ქვეტეგის ჩართვა",
+      "include-subtags_other": "{{count}} ქვეტეგის ჩართვა",
+      "success_one": "წაიშალა #{{tag}} და {{count}} შენიშვნა",
+      "success_other": "წაიშალა #{{tag}} და {{count}} შენიშვნა"
+    }
   }
 }

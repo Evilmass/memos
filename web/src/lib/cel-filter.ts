@@ -13,6 +13,15 @@ export const buildMemoCommentsFilter = (memoName: string): string => `parent == 
 export const buildMemoNamesFilter = (memoNames: string[]): string =>
   `name in [${memoNames.map((name) => JSON.stringify(name)).join(", ")}]`;
 
+/** Selects memos carrying `tag`, and optionally any nested subtag under `${tag}/`. */
+export const buildTagFilter = (tag: string, includeSubtags = false): string => {
+  const exact = `tag in [${JSON.stringify(tag)}]`;
+  if (!includeSubtags) {
+    return exact;
+  }
+  return `${exact} || tags.exists(t, t.startsWith(${JSON.stringify(`${tag}/`)}))`;
+};
+
 export type CollectionScope = { kind: "all" } | { kind: "space"; name: string };
 
 export const buildCollectionScopeFilter = (scope: CollectionScope): string | undefined =>

@@ -464,7 +464,21 @@
     "full-width": "Lebar penuh",
     "full-width-hint": "Memo menggunakan lebar penuh jendela, dalam daftar dan di halamannya sendiri.",
     "include-comments": "Sertakan komentar",
-    "include-comments-hint": "Tampilkan komentar bersama memo dalam daftar."
+    "include-comments-hint": "Tampilkan komentar bersama memo dalam daftar.",
+    "batch": {
+      "select": "Pilih",
+      "select-memo": "Pilih memo",
+      "toolbar": "Tindakan massal",
+      "select-all": "Pilih semua",
+      "deselect-all": "Batal pilih semua",
+      "selected-count_one": "{{count}} dari {{total}} dipilih",
+      "selected-count_other": "{{count}} dari {{total}} dipilih",
+      "delete-confirm_one": "Hapus {{count}} memo yang dipilih?",
+      "delete-confirm_other": "Hapus {{count}} memo yang dipilih?",
+      "delete-success_one": "{{count}} memo dihapus",
+      "delete-success_other": "{{count}} memo dihapus",
+      "delete-partial-error": "{{deleted}} memo dihapus, tetapi {{failed}} gagal dihapus."
+    }
   },
   "message": {
     "archived-successfully": "Berhasil diarsipkan",
@@ -1557,5 +1571,23 @@
     "back": "Mundur {{seconds}} detik",
     "forward": "Maju {{seconds}} detik",
     "speed": "Kecepatan putar {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Tindakan untuk #{{tag}}",
+      "action": "Hapus tag",
+      "confirm-title": "Hapus tag #{{tag}}?",
+      "counting": "Menghitung memo yang cocok…",
+      "load-error": "Tidak dapat memuat memo untuk tag ini.",
+      "no-deletable-memos": "Tidak ada memo yang dapat Anda hapus untuk tag ini.",
+      "confirm-description_one": "Ini akan menghapus permanen {{count}} memo dengan tag #{{tag}}. Lampiran, tautan, dan referensi juga akan dihapus.",
+      "confirm-description_other": "Ini akan menghapus permanen {{count}} memo dengan tag #{{tag}}. Lampiran, tautan, dan referensi juga akan dihapus.",
+      "confirm-description-with-subtags_one": "Ini akan menghapus permanen {{count}} memo di bawah #{{tag}} dan subtag-nya. Lampiran, tautan, dan referensi juga akan dihapus.",
+      "confirm-description-with-subtags_other": "Ini akan menghapus permanen {{count}} memo di bawah #{{tag}} dan subtag-nya. Lampiran, tautan, dan referensi juga akan dihapus.",
+      "include-subtags_one": "Sertakan {{count}} subtag",
+      "include-subtags_other": "Sertakan {{count}} subtag",
+      "success_one": "#{{tag}} dan {{count}} memo dihapus",
+      "success_other": "#{{tag}} dan {{count}} memo dihapus"
+    }
   }
 }

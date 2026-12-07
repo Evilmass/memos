@@ -507,7 +507,21 @@
     "full-width": "Volle Breite",
     "full-width-hint": "Notizen nutzen die volle Fensterbreite, in Listen und auf ihrer eigenen Seite.",
     "include-comments": "Kommentare einbeziehen",
-    "include-comments-hint": "Kommentare in Listen zusammen mit Notizen anzeigen."
+    "include-comments-hint": "Kommentare in Listen zusammen mit Notizen anzeigen.",
+    "batch": {
+      "select": "Auswählen",
+      "select-memo": "Notiz auswählen",
+      "toolbar": "Stapelaktionen",
+      "select-all": "Alle auswählen",
+      "deselect-all": "Auswahl aufheben",
+      "selected-count_one": "{{count}} von {{total}} ausgewählt",
+      "selected-count_other": "{{count}} von {{total}} ausgewählt",
+      "delete-confirm_one": "{{count}} ausgewählte Notiz löschen?",
+      "delete-confirm_other": "{{count}} ausgewählte Notizen löschen?",
+      "delete-success_one": "{{count}} Notiz gelöscht",
+      "delete-success_other": "{{count}} Notizen gelöscht",
+      "delete-partial-error": "{{deleted}} Notizen gelöscht, aber {{failed}} konnten nicht gelöscht werden."
+    }
   },
   "message": {
     "archived-successfully": "Erfolgreich archiviert",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} Sekunden zurück",
     "forward": "{{seconds}} Sekunden vor",
     "speed": "Wiedergabegeschwindigkeit {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Aktionen für #{{tag}}",
+      "action": "Tag löschen",
+      "confirm-title": "Tag #{{tag}} löschen?",
+      "counting": "Passende Notizen werden gezählt…",
+      "load-error": "Notizen für dieses Tag konnten nicht geladen werden.",
+      "no-deletable-memos": "Keine löschbaren Notizen passen zu diesem Tag.",
+      "confirm-description_one": "Dadurch wird {{count}} Notiz mit dem Tag #{{tag}} dauerhaft gelöscht. Anhänge, Links und Verweise werden ebenfalls entfernt.",
+      "confirm-description_other": "Dadurch werden {{count}} Notizen mit dem Tag #{{tag}} dauerhaft gelöscht. Anhänge, Links und Verweise werden ebenfalls entfernt.",
+      "confirm-description-with-subtags_one": "Dadurch wird {{count}} Notiz unter #{{tag}} und seinen Unter-Tags dauerhaft gelöscht. Anhänge, Links und Verweise werden ebenfalls entfernt.",
+      "confirm-description-with-subtags_other": "Dadurch werden {{count}} Notizen unter #{{tag}} und seinen Unter-Tags dauerhaft gelöscht. Anhänge, Links und Verweise werden ebenfalls entfernt.",
+      "include-subtags_one": "{{count}} Unter-Tag einbeziehen",
+      "include-subtags_other": "{{count}} Unter-Tags einbeziehen",
+      "success_one": "#{{tag}} und {{count}} Notiz gelöscht",
+      "success_other": "#{{tag}} und {{count}} Notizen gelöscht"
+    }
   }
 }

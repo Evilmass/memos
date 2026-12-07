@@ -465,7 +465,21 @@
     "full-width": "Largura total",
     "full-width-hint": "Os memos ocupam toda a largura da janela, nas listas e em sua própria página.",
     "include-comments": "Incluir comentários",
-    "include-comments-hint": "Mostrar comentários junto com os memos nas listas."
+    "include-comments-hint": "Mostrar comentários junto com os memos nas listas.",
+    "batch": {
+      "select": "Selecionar",
+      "select-memo": "Selecionar nota",
+      "toolbar": "Ações em lote",
+      "select-all": "Selecionar tudo",
+      "deselect-all": "Desmarcar tudo",
+      "selected-count_one": "{{count}} de {{total}} selecionadas",
+      "selected-count_other": "{{count}} de {{total}} selecionadas",
+      "delete-confirm_one": "Excluir {{count}} nota selecionada?",
+      "delete-confirm_other": "Excluir {{count}} notas selecionadas?",
+      "delete-success_one": "{{count}} nota excluída",
+      "delete-success_other": "{{count}} notas excluídas",
+      "delete-partial-error": "{{deleted}} notas excluídas, mas {{failed}} falharam ao excluir."
+    }
   },
   "message": {
     "archived-successfully": "Arquivado com êxito",
@@ -1560,5 +1574,23 @@
     "back": "Voltar {{seconds}} segundos",
     "forward": "Avançar {{seconds}} segundos",
     "speed": "Velocidade de reprodução {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Ações para #{{tag}}",
+      "action": "Excluir tag",
+      "confirm-title": "Excluir a tag #{{tag}}?",
+      "counting": "Contando notas correspondentes…",
+      "load-error": "Não foi possível carregar as notas desta tag.",
+      "no-deletable-memos": "Nenhuma nota que você pode excluir corresponde a esta tag.",
+      "confirm-description_one": "Isso excluirá permanentemente {{count}} nota com a tag #{{tag}}. Anexos, links e referências também serão removidos.",
+      "confirm-description_other": "Isso excluirá permanentemente {{count}} notas com a tag #{{tag}}. Anexos, links e referências também serão removidos.",
+      "confirm-description-with-subtags_one": "Isso excluirá permanentemente {{count}} nota sob #{{tag}} e suas subtags. Anexos, links e referências também serão removidos.",
+      "confirm-description-with-subtags_other": "Isso excluirá permanentemente {{count}} notas sob #{{tag}} e suas subtags. Anexos, links e referências também serão removidos.",
+      "include-subtags_one": "Incluir {{count}} subtag",
+      "include-subtags_other": "Incluir {{count}} subtags",
+      "success_one": "#{{tag}} e {{count}} nota excluídas",
+      "success_other": "#{{tag}} e {{count}} notas excluídas"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { Button, Skeleton } from "@usememos/ui";
-import { ArrowUpIcon, CloudOffIcon } from "lucide-react";
+import { ArrowUpIcon, CloudOffIcon, ListChecksIcon } from "lucide-react";
 import { type ReactElement, type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAppSidebar } from "@/contexts/AppSidebarContext";
@@ -12,7 +12,7 @@ import { useView } from "@/contexts/ViewContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useDelayedFlag } from "@/hooks/useDelayedFlag";
 import { useDevicePreferences } from "@/hooks/useDevicePreferences";
-import { useInfiniteMemos, useInfiniteSemanticSearch } from "@/hooks/useMemoQueries";
+import { type BatchDeleteMemosResult, useInfiniteMemos, useInfiniteSemanticSearch } from "@/hooks/useMemoQueries";
 import { hoistMemoToFront } from "@/hooks/useMemoSorting";
 import { useOutboxItems } from "@/hooks/useOutbox";
 import { useReachability } from "@/hooks/useReachability";
@@ -24,14 +24,16 @@ import { ROUTES } from "@/router/routes";
 import { State } from "@/types/proto/api/common_pb";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
-import { isSuperUser } from "@/utils/user";
+import { canManageMemo, isSuperUser } from "@/utils/user";
 import ColumnGrid, { ColumnGridUntrappedProvider, columnCountForWidth, GRID_GAP } from "../ColumnGrid";
 import MemoFilters from "../MemoFilters";
 import { MEMO_CARD_BASE_CLASSES } from "../MemoView/constants";
 import OfflineUnavailable from "../OfflineUnavailable";
 import Placeholder from "../Placeholder";
+import BatchActionBar from "./BatchActionBar";
 import EmptyLine from "./EmptyLine";
 import MemoListError from "./MemoListError";
+import { MemoSelectionContext } from "./MemoSelectionContext";
 import { estimateMemoCardHeight } from "./memoCardHeight";
 
 // Memo identity for React keys and grid planning. The pages use it for their renderer keys too,
@@ -81,6 +83,8 @@ interface Props {
   showPending?: boolean;
   /** With `showPending`: only unsent memos filed in this Space. */
   pendingSpace?: string;
+  /** Allows signed-in users to multi-select manageable memos for batch deletion. */
+  enableBatchActions?: boolean;
 }
 
 const NO_MEMOS: Memo[] = [];
@@ -395,6 +399,145 @@ const PagedMemoList = (props: Props) => {
 
   // Offline, the list is what this device kept at the last visit. One line says how fresh it is.
   const unreachable = useReachability() === "unreachable";
+
+  // Batch selection applies only to saved memos the signed-in user can manage.
+  const pendingNameSet = useMemo(() => new Set(pendingMemos.map((memo) => memo.name)), [pendingMemos]);
+  const selectableMemos = useMemo(
+    () =>
+      props.enableBatchActions
+        ? displayMemoList.filter((memo) => canManageMemo(memo, currentUser) && !pendingNameSet.has(memo.name))
+        : NO_MEMOS,
+    [props.enableBatchActions, displayMemoList, currentUser, pendingNameSet],
+  );
+  const selectableNames = useMemo(() => selectableMemos.map((memo) => memo.name), [selectableMemos]);
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedNames, setSelectedNames] = useState<Set<string>>(() => new Set());
+  const lastSelectedNameRef = useRef<string | null>(null);
+
+  // Clear selection whenever the list scope or filters change so hidden memos are never selected.
+  useEffect(() => {
+    setIsSelectionMode(false);
+    setSelectedNames(new Set());
+    lastSelectedNameRef.current = null;
+  }, [props.state, listFilter, aboutQuery, props.enableBatchActions]);
+
+  // Drop selected names that leave the current list (e.g. deleted elsewhere via SSE).
+  useEffect(() => {
+    if (!isSelectionMode) return;
+    if (selectableMemos.length === 0) {
+      setIsSelectionMode(false);
+      setSelectedNames(new Set());
+      lastSelectedNameRef.current = null;
+      return;
+    }
+    const allowed = new Set(selectableNames);
+    setSelectedNames((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const name of prev) {
+        if (allowed.has(name)) {
+          next.add(name);
+        } else {
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [isSelectionMode, selectableMemos.length, selectableNames]);
+
+  const enterSelectionMode = useCallback(() => {
+    setIsSelectionMode(true);
+    setSelectedNames(new Set());
+    lastSelectedNameRef.current = null;
+  }, []);
+
+  const exitSelectionMode = useCallback(() => {
+    setIsSelectionMode(false);
+    setSelectedNames(new Set());
+    lastSelectedNameRef.current = null;
+  }, []);
+
+  const toggleSelect = useCallback(
+    (name: string, options?: { shiftKey?: boolean }) => {
+      setSelectedNames((prev) => {
+        const next = new Set(prev);
+        const isChecking = !next.has(name);
+        if (options?.shiftKey && lastSelectedNameRef.current) {
+          const anchorIndex = selectableNames.indexOf(lastSelectedNameRef.current);
+          const targetIndex = selectableNames.indexOf(name);
+          if (anchorIndex !== -1 && targetIndex !== -1) {
+            const [start, end] = anchorIndex < targetIndex ? [anchorIndex, targetIndex] : [targetIndex, anchorIndex];
+            for (let i = start; i <= end; i++) {
+              if (isChecking) {
+                next.add(selectableNames[i]);
+              } else {
+                next.delete(selectableNames[i]);
+              }
+            }
+            lastSelectedNameRef.current = name;
+            return next;
+          }
+        }
+        if (isChecking) {
+          next.add(name);
+        } else {
+          next.delete(name);
+        }
+        lastSelectedNameRef.current = name;
+        return next;
+      });
+    },
+    [selectableNames],
+  );
+
+  const isSelected = useCallback((name: string) => selectedNames.has(name), [selectedNames]);
+
+  const selectionContextValue = useMemo(
+    () => ({
+      isSelectionMode,
+      selectedNames,
+      isSelected,
+      toggleSelect,
+    }),
+    [isSelectionMode, selectedNames, isSelected, toggleSelect],
+  );
+
+  const selectedMemos = useMemo(() => selectableMemos.filter((memo) => selectedNames.has(memo.name)), [selectableMemos, selectedNames]);
+  const allSelected = selectableMemos.length > 0 && selectedMemos.length === selectableMemos.length;
+  const someSelected = selectedMemos.length > 0;
+
+  const handleToggleSelectAll = useCallback(() => {
+    lastSelectedNameRef.current = null;
+    if (allSelected) {
+      setSelectedNames(new Set());
+    } else {
+      setSelectedNames(new Set(selectableNames));
+    }
+  }, [allSelected, selectableNames]);
+
+  const handleBatchDeleted = useCallback((result: BatchDeleteMemosResult) => {
+    lastSelectedNameRef.current = null;
+    if (result.failed.length === 0) {
+      setIsSelectionMode(false);
+      setSelectedNames(new Set());
+      return;
+    }
+    setSelectedNames(new Set(result.failed.map((item) => item.name)));
+  }, []);
+
+  const showBatchToggle = Boolean(props.enableBatchActions && !isDisplayPending && selectableMemos.length > 0);
+  const batchToggleButton = showBatchToggle ? (
+    isSelectionMode ? (
+      <Button variant="ghost" size="sm" onClick={exitSelectionMode}>
+        {t("common.cancel")}
+      </Button>
+    ) : (
+      <Button variant="ghost" size="sm" disabled={unreachable} icon={<ListChecksIcon />} onClick={enterSelectionMode}>
+        {t("memo.batch.select")}
+      </Button>
+    )
+  ) : null;
+
   const freshness =
     unreachable && data !== undefined && dataUpdatedAt > 0 ? (
       <p data-list-freshness className="flex w-full items-center gap-1.5 px-1 mu-caption text-mu-text-secondary">
@@ -408,10 +551,19 @@ const PagedMemoList = (props: Props) => {
   // above). Every vertical seam inside the stack uses GRID_GAP so y-spacing matches the
   // grid's x-spacing exactly.
   const gridLeading =
-    leadingContent || hasFilters || freshness || initialLoader || emptyPlaceholder || initialError ? (
+    leadingContent || hasFilters || showBatchToggle || freshness || initialLoader || emptyPlaceholder || initialError ? (
       <div className="flex w-full flex-col" style={{ gap: GRID_GAP }}>
         {leadingContent}
-        <MemoFilters />
+        {showBatchToggle ? (
+          <div className="flex w-full items-center justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <MemoFilters />
+            </div>
+            <div className="ms-auto shrink-0">{batchToggleButton}</div>
+          </div>
+        ) : (
+          <MemoFilters />
+        )}
         {aboutAnnouncement}
         {freshness}
         {initialLoader}
@@ -431,42 +583,64 @@ const PagedMemoList = (props: Props) => {
 
   const children = (
     <MentionResolutionProvider contents={contents} userNames={userNames}>
-      <div ref={layoutMeasureRef} className="w-full">
-        <div className={cn("flex flex-col justify-start w-full mx-auto", useGrid || fullWidth ? "max-w-none" : "max-w-2xl")}>
-          {useGrid ? (
-            <>
-              <ColumnGridUntrappedProvider>
-                <ColumnGrid
-                  items={displayMemoList}
-                  getKey={getMemoKey}
-                  renderItem={(memo) => props.renderer(memo, { compact: effectiveCompact })}
-                  estimateHeight={estimateHeight}
-                  header={headerContent}
-                  leading={gridLeading}
-                  priorityKey={priorityKey}
-                  maxColumns={maxColumns}
-                  maxColumnWidth={fullWidth ? undefined : MAX_COLUMN_WIDTH}
-                />
-              </ColumnGridUntrappedProvider>
-              {!isDisplayPending && footer}
-            </>
-          ) : (
-            <>
-              {headerContent}
-              {leadingContent}
-              <MemoFilters className="mb-2" />
-              {aboutAnnouncement}
-              {/* The flow layout spaces its rows itself; the grid's leading stack uses a gap. */}
-              {freshness && <div className="mb-2 w-full">{freshness}</div>}
-              {initialLoader}
-              {initialError}
-              {displayMemoList.map((memo) => props.renderer(memo, { compact: effectiveCompact }))}
-              {emptyPlaceholder}
-              {!isDisplayPending && footer}
-            </>
-          )}
+      <MemoSelectionContext.Provider value={selectionContextValue}>
+        <div ref={layoutMeasureRef} className="w-full">
+          <div className={cn("flex flex-col justify-start w-full mx-auto", useGrid || fullWidth ? "max-w-none" : "max-w-2xl")}>
+            {useGrid ? (
+              <>
+                <ColumnGridUntrappedProvider>
+                  <ColumnGrid
+                    items={displayMemoList}
+                    getKey={getMemoKey}
+                    renderItem={(memo) => props.renderer(memo, { compact: effectiveCompact })}
+                    estimateHeight={estimateHeight}
+                    header={headerContent}
+                    leading={gridLeading}
+                    priorityKey={priorityKey}
+                    maxColumns={maxColumns}
+                    maxColumnWidth={fullWidth ? undefined : MAX_COLUMN_WIDTH}
+                  />
+                </ColumnGridUntrappedProvider>
+                {!isDisplayPending && footer}
+              </>
+            ) : (
+              <>
+                {headerContent}
+                {leadingContent}
+                {showBatchToggle ? (
+                  <div className="mb-2 flex w-full items-center justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <MemoFilters />
+                    </div>
+                    <div className="ms-auto shrink-0">{batchToggleButton}</div>
+                  </div>
+                ) : (
+                  <MemoFilters className="mb-2" />
+                )}
+                {aboutAnnouncement}
+                {/* The flow layout spaces its rows itself; the grid's leading stack uses a gap. */}
+                {freshness && <div className="mb-2 w-full">{freshness}</div>}
+                {initialLoader}
+                {initialError}
+                {displayMemoList.map((memo) => props.renderer(memo, { compact: effectiveCompact }))}
+                {emptyPlaceholder}
+                {!isDisplayPending && footer}
+              </>
+            )}
+            {isSelectionMode && (
+              <BatchActionBar
+                selectedMemos={selectedMemos}
+                totalSelectableCount={selectableMemos.length}
+                allSelected={allSelected}
+                someSelected={someSelected}
+                onToggleSelectAll={handleToggleSelectAll}
+                onCancel={exitSelectionMode}
+                onDeleted={handleBatchDeleted}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </MemoSelectionContext.Provider>
     </MentionResolutionProvider>
   );
 

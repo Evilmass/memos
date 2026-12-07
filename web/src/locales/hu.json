@@ -507,7 +507,21 @@
     "full-width": "Teljes szélesség",
     "full-width-hint": "A jegyzetek az ablak teljes szélességét használják a listákban és a saját oldalukon is.",
     "include-comments": "Hozzászólások belefoglalása",
-    "include-comments-hint": "A listákban a hozzászólások a jegyzetekkel együtt jelennek meg."
+    "include-comments-hint": "A listákban a hozzászólások a jegyzetekkel együtt jelennek meg.",
+    "batch": {
+      "select": "Kijelölés",
+      "select-memo": "Jegyzet kijelölése",
+      "toolbar": "Csoportos műveletek",
+      "select-all": "Összes kijelölése",
+      "deselect-all": "Kijelölés megszüntetése",
+      "selected-count_one": "{{count}} / {{total}} kijelölve",
+      "selected-count_other": "{{count}} / {{total}} kijelölve",
+      "delete-confirm_one": "Törli a kijelölt {{count}} jegyzetet?",
+      "delete-confirm_other": "Törli a kijelölt {{count}} jegyzetet?",
+      "delete-success_one": "{{count}} jegyzet törölve",
+      "delete-success_other": "{{count}} jegyzet törölve",
+      "delete-partial-error": "{{deleted}} jegyzet törölve, de {{failed}} törlése sikertelen volt."
+    }
   },
   "message": {
     "archived-successfully": "Sikeres archiválás",
@@ -1557,5 +1571,23 @@
     "back": "{{seconds}} másodperc vissza",
     "forward": "{{seconds}} másodperc előre",
     "speed": "Lejátszási sebesség: {{rate}}x"
+  },
+  "tag": {
+    "delete": {
+      "row-actions": "Műveletek ehhez: #{{tag}}",
+      "action": "Címke törlése",
+      "confirm-title": "Törli a(z) #{{tag}} címkét?",
+      "counting": "Egyező jegyzetek számlálása…",
+      "load-error": "Nem sikerült betölteni a címkéhez tartozó jegyzeteket.",
+      "no-deletable-memos": "Nincs olyan törölhető jegyzet, amely ehhez a címkéhez tartozik.",
+      "confirm-description_one": "Ez véglegesen törli a(z) #{{tag}} címkéjű {{count}} jegyzetet. A mellékletek, hivatkozások és linkek is eltávolításra kerülnek.",
+      "confirm-description_other": "Ez véglegesen törli a(z) #{{tag}} címkéjű {{count}} jegyzetet. A mellékletek, hivatkozások és linkek is eltávolításra kerülnek.",
+      "confirm-description-with-subtags_one": "Ez véglegesen törli a(z) #{{tag}} és alcímkéi alatti {{count}} jegyzetet. A mellékletek, hivatkozások és linkek is eltávolításra kerülnek.",
+      "confirm-description-with-subtags_other": "Ez véglegesen törli a(z) #{{tag}} és alcímkéi alatti {{count}} jegyzetet. A mellékletek, hivatkozások és linkek is eltávolításra kerülnek.",
+      "include-subtags_one": "{{count}} alcímke bevonása",
+      "include-subtags_other": "{{count}} alcímke bevonása",
+      "success_one": "#{{tag}} és {{count}} jegyzet törölve",
+      "success_other": "#{{tag}} és {{count}} jegyzet törölve"
+    }
   }
 }
