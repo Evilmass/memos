@@ -110,4 +110,41 @@ describe("RootLayout global editor shell", () => {
 
     expect(screen.getByTestId("route")).toHaveTextContent("/auth");
   });
+
+  it("renders the floating back-to-top button on scrollable routes and omits it on full-bleed map routes", () => {
+    const originalScrollY = Object.getOwnPropertyDescriptor(window, "scrollY");
+    Object.defineProperty(window, "scrollY", { configurable: true, get: () => 500 });
+    try {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={["/attachments"]}>
+          <Routes>
+            <Route element={<RootLayout />}>
+              <Route path="attachments" element={<div>Attachments</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      expect(screen.getByRole("button", { name: "router.back-to-top" })).toBeInTheDocument();
+      unmount();
+
+      render(
+        <MemoryRouter initialEntries={["/map"]}>
+          <Routes>
+            <Route element={<RootLayout />}>
+              <Route path="map" element={<div>Map</div>} />
+            </Route>
+          </Routes>
+        </MemoryRouter>,
+      );
+
+      expect(screen.queryByRole("button", { name: "router.back-to-top" })).not.toBeInTheDocument();
+    } finally {
+      if (originalScrollY) {
+        Object.defineProperty(window, "scrollY", originalScrollY);
+      } else {
+        Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+      }
+    }
+  });
 });
