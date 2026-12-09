@@ -1,11 +1,13 @@
 import { Button, Dialog } from "@usememos/ui";
-import { ChevronLeft, ChevronRight, InfoIcon, PaletteIcon, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, InfoIcon, PaletteIcon, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { DrawingViewer, isDrawingFilename } from "@/components/DrawingSheet";
 import MediaMetadataDetails from "@/components/MediaMetadataDetails";
 import MotionPhotoPreview from "@/components/MotionPhotoPreview";
 import { useHistoryBackDismiss } from "@/hooks/useHistoryBackDismiss";
 import useMediaQuery from "@/hooks/useMediaQuery";
+import { downloadFileFromUrl } from "@/lib/browser";
+import { showErrorToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 import type { Attachment } from "@/types/proto/api/attachment_service_pb";
 import type { Memo } from "@/types/proto/api/memo_service_pb";
@@ -30,6 +32,265 @@ const SWIPE_THRESHOLD = 60;
 const SWIPE_DIRECTION_RATIO = 1.5;
 const SWIPE_EDGE_RESISTANCE = 0.25;
 const SWIPE_CLICK_SUPPRESS_DISTANCE = 6;
+const BLOB_URL_REVOKE_DELAY_MS = 60_000;
+const GENERIC_IMAGE_FILENAME = "image";
+const HAS_FILE_EXTENSION_PATTERN = /\.[a-z0-9]{1,8}$/i;
+
+const IMAGE_EXTENSION_BY_MIME: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/jpg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/avif": ".avif",
+  "image/svg+xml": ".svg",
+  "image/bmp": ".bmp",
+  "image/heic": ".heic",
+  "image/heif": ".heif",
+  "image/tiff": ".tiff",
+};
+
+const IMAGE_MIME_BY_EXTENSION: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".avif": "image/avif",
+  ".svg": "image/svg+xml",
+  ".bmp": "image/bmp",
+  ".heic": "image/heic",
+  ".heif": "image/heif",
+  ".tiff": "image/tiff",
+  ".tif": "image/tiff",
+};
+
+interface DownloadTarget {
+  itemId: string;
+  url: string;
+  parsedUrl: URL;
+  rawFilename?: string;
+  mimeType?: string;
+  filename: string;
+  hasSpecificName: boolean;
+  isDirect: boolean;
+}
+
+const isTouchPrimaryDevice = (): boolean => {
+  if (typeof window === "undefined") {
+    return false;
+  }
+  if (typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches) {
+    return true;
+  }
+  if (typeof navigator !== "undefined") {
+    const ua = navigator.userAgent;
+    if (/Android|iPhone|iPad|iPod/i.test(ua)) {
+      return true;
+    }
+    // iPadOS 13+ reports Macintosh in the UA string while exposing multi-touch points.
+    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const supportsNativeFileShare = (): boolean =>
+  typeof navigator !== "undefined" &&
+  typeof navigator.share === "function" &&
+  typeof navigator.canShare === "function" &&
+  isTouchPrimaryDevice();
+
+const canShareImageFile = (file: File): boolean => {
+  if (typeof navigator === "undefined" || typeof navigator.share !== "function" || typeof navigator.canShare !== "function") {
+    return false;
+  }
+  try {
+    return navigator.canShare({ files: [file] });
+  } catch {
+    return false;
+  }
+};
+
+const isShareAbortError = (error: unknown): boolean =>
+  typeof error === "object" && error !== null && "name" in error && (error as { name?: unknown }).name === "AbortError";
+
+const normalizeImageMimeType = (mimeType?: string | null): string | undefined => {
+  if (!mimeType) {
+    return undefined;
+  }
+  const normalized = mimeType.split(";")[0]?.trim().toLowerCase();
+  if (!normalized || normalized === "application/octet-stream") {
+    return undefined;
+  }
+  if (normalized === "image/jpg") {
+    return "image/jpeg";
+  }
+  return normalized.startsWith("image/") ? normalized : undefined;
+};
+
+const inferMimeFromFilename = (filename: string): string | undefined => {
+  const extension = filename.match(HAS_FILE_EXTENSION_PATTERN)?.[0]?.toLowerCase();
+  return extension ? IMAGE_MIME_BY_EXTENSION[extension] : undefined;
+};
+
+const dataUrlToBlob = (url: string): Blob => {
+  const commaIndex = url.indexOf(",");
+  if (commaIndex < 0) {
+    throw new Error("Invalid data URL");
+  }
+  const metadata = url.slice(5, commaIndex);
+  const payload = url.slice(commaIndex + 1);
+  const isBase64 = /;base64$/i.test(metadata);
+  const mimeType =
+    metadata
+      .replace(/;base64$/i, "")
+      .split(";")[0]
+      ?.trim() || "application/octet-stream";
+
+  if (isBase64) {
+    const binary = window.atob(payload);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+  }
+  return new Blob([decodeURIComponent(payload)], { type: mimeType });
+};
+
+const parseDownloadUrl = (url: string): URL | null => {
+  if (!url) {
+    return null;
+  }
+  try {
+    const parsed = new URL(url, window.location.origin);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:" || parsed.protocol === "blob:" || parsed.protocol === "data:") {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+const extractFilenameFromUrl = (parsed: URL): string | undefined => {
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    return undefined;
+  }
+  const segment = parsed.pathname.split("/").filter(Boolean).pop();
+  if (!segment) {
+    return undefined;
+  }
+  try {
+    return decodeURIComponent(segment).trim() || undefined;
+  } catch {
+    return segment.trim() || undefined;
+  }
+};
+
+const inferExtensionFromMime = (mimeType?: string): string | undefined => {
+  if (!mimeType) {
+    return undefined;
+  }
+  const normalized = mimeType.split(";")[0]?.trim().toLowerCase();
+  return normalized ? IMAGE_EXTENSION_BY_MIME[normalized] : undefined;
+};
+
+const inferExtensionFromDataUrl = (url: string): string | undefined => {
+  const match = /^data:([^;,]+)/i.exec(url);
+  return inferExtensionFromMime(match?.[1]);
+};
+
+const sanitizeFilename = (name: string): string => name.replace(/[/\\]+/g, "_").trim();
+
+const resolveDownloadFilename = (
+  rawFilename: string | undefined,
+  parsed: URL,
+  mimeType?: string,
+): { filename: string; hasSpecificName: boolean } => {
+  const cleaned = rawFilename ? sanitizeFilename(rawFilename) : "";
+  const urlFilename = extractFilenameFromUrl(parsed);
+  const safeUrlFilename = urlFilename ? sanitizeFilename(urlFilename) : undefined;
+  const urlExtension =
+    safeUrlFilename && HAS_FILE_EXTENSION_PATTERN.test(safeUrlFilename)
+      ? safeUrlFilename.match(HAS_FILE_EXTENSION_PATTERN)?.[0]
+      : undefined;
+  const inferredExtension =
+    urlExtension ?? inferExtensionFromMime(mimeType) ?? (parsed.protocol === "data:" ? inferExtensionFromDataUrl(parsed.href) : undefined);
+
+  if (cleaned && cleaned.toLowerCase() !== GENERIC_IMAGE_FILENAME) {
+    const filename = HAS_FILE_EXTENSION_PATTERN.test(cleaned) || !inferredExtension ? cleaned : `${cleaned}${inferredExtension}`;
+    return { filename, hasSpecificName: true };
+  }
+
+  if (safeUrlFilename && HAS_FILE_EXTENSION_PATTERN.test(safeUrlFilename)) {
+    return { filename: safeUrlFilename, hasSpecificName: true };
+  }
+
+  return {
+    filename: inferredExtension ? `${GENERIC_IMAGE_FILENAME}${inferredExtension}` : GENERIC_IMAGE_FILENAME,
+    hasSpecificName: false,
+  };
+};
+
+const resolveDownloadTarget = (item: PreviewMediaItem | undefined): DownloadTarget | null => {
+  if (!item || item.kind === "video") {
+    return null;
+  }
+  const primaryAttachment = item.attachments?.[0];
+  const rawUrl = item.kind === "motion" ? (primaryAttachment ? getAttachmentUrl(primaryAttachment) : item.posterUrl) : item.sourceUrl;
+  const parsedUrl = parseDownloadUrl(rawUrl);
+  if (!parsedUrl) {
+    return null;
+  }
+  const rawFilename = primaryAttachment?.filename || item.filename;
+  const mimeType = primaryAttachment?.type;
+  const { filename, hasSpecificName } = resolveDownloadFilename(rawFilename, parsedUrl, mimeType);
+  const isDirect = parsedUrl.protocol === "blob:" || parsedUrl.protocol === "data:" || parsedUrl.origin === window.location.origin;
+
+  return {
+    itemId: item.id,
+    url: rawUrl,
+    parsedUrl,
+    rawFilename,
+    mimeType,
+    filename,
+    hasSpecificName,
+    isDirect,
+  };
+};
+
+const buildImageFile = (blob: Blob, target: DownloadTarget, contentTypeHeader?: string | null): File => {
+  const resolvedMime =
+    normalizeImageMimeType(blob.type) ??
+    normalizeImageMimeType(contentTypeHeader) ??
+    normalizeImageMimeType(target.mimeType) ??
+    inferMimeFromFilename(target.filename) ??
+    "image/jpeg";
+  const { filename } = resolveDownloadFilename(target.rawFilename, target.parsedUrl, resolvedMime);
+  return new File([blob], filename, { type: resolvedMime });
+};
+
+const loadImageFile = async (target: DownloadTarget, signal?: AbortSignal): Promise<File> => {
+  if (target.parsedUrl.protocol === "data:") {
+    return buildImageFile(dataUrlToBlob(target.url), target);
+  }
+  const fetchOptions: RequestInit = {};
+  if (signal) {
+    fetchOptions.signal = signal;
+  }
+  if (target.parsedUrl.origin === window.location.origin) {
+    fetchOptions.credentials = "same-origin";
+  }
+  const response = await fetch(target.url, fetchOptions);
+  if (!response.ok) {
+    throw new Error(`Failed to fetch image (${response.status})`);
+  }
+  const blob = await response.blob();
+  return buildImageFile(blob, target, response.headers.get("content-type"));
+};
 
 const isInteractivePreviewTarget = (target: EventTarget | null): boolean =>
   target instanceof Element && Boolean(target.closest('video, button, [role="button"], a, input, select, textarea'));
@@ -88,6 +349,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
   const [panOffset, setPanOffset] = useState<PanOffset>(NO_PAN);
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
+  const [downloadingItemId, setDownloadingItemId] = useState<string | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -96,6 +358,9 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
   const swipeRef = useRef<SwipeGesture | null>(null);
   const swipeTargetRef = useRef<HTMLElement | null>(null);
   const suppressBackdropClickRef = useRef(false);
+  const downloadTargetRef = useRef<DownloadTarget | null>(null);
+  const preparedShareFileRef = useRef<{ key: string; file: File } | null>(null);
+  const prepareSharePromiseRef = useRef<{ key: string; promise: Promise<File | null> } | null>(null);
   const previewItems = useMemo(
     () => items ?? imgUrls.map((url) => ({ id: url, kind: "image" as const, sourceUrl: url, posterUrl: url, filename: "Image" })),
     [imgUrls, items],
@@ -125,6 +390,16 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
       : undefined;
   const hasMultiple = itemCount > 1;
   const isImagePreview = currentItem?.kind === "image";
+  const isMotionPreview = currentItem?.kind === "motion";
+  const downloadTarget = useMemo(() => resolveDownloadTarget(currentItem), [currentItem]);
+  downloadTargetRef.current = downloadTarget;
+  const downloadKey = downloadTarget ? `${downloadTarget.itemId}\0${downloadTarget.url}` : null;
+  const shouldUseWebShare = supportsNativeFileShare();
+  const isDownloading = downloadTarget !== null && downloadingItemId === downloadTarget.itemId;
+  const downloadAriaLabel = downloadTarget?.hasSpecificName
+    ? t("common.download-name", { name: downloadTarget.filename })
+    : t("common.download");
+  const showPhotoBottomBar = isImagePreview || (isMotionPreview && downloadTarget !== null);
   const canGoPrevious = safeIndex > 0;
   const canGoNext = safeIndex < itemCount - 1;
   const zoomPercent = Math.round(zoomScale * 100);
@@ -150,6 +425,42 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
     setSwipeOffset(0);
     setIsInteracting(false);
   }, [currentItem?.id, open]);
+
+  useEffect(() => {
+    if (!open || !downloadKey || !shouldUseWebShare) {
+      preparedShareFileRef.current = null;
+      prepareSharePromiseRef.current = null;
+      return;
+    }
+    const target = downloadTargetRef.current;
+    if (!target) {
+      return;
+    }
+    if (preparedShareFileRef.current?.key === downloadKey) {
+      return;
+    }
+    preparedShareFileRef.current = null;
+
+    // Prepare the File upfront on touch devices so navigator.share({ files }) runs synchronously inside
+    // the tap gesture on iOS Safari without losing transient activation across an async fetch.
+    const controller = new AbortController();
+    const promise = loadImageFile(target, controller.signal)
+      .then((file) => {
+        if (!controller.signal.aborted) {
+          preparedShareFileRef.current = { key: downloadKey, file };
+        }
+        return file;
+      })
+      .catch(() => null);
+    prepareSharePromiseRef.current = { key: downloadKey, promise };
+
+    return () => {
+      controller.abort();
+      if (prepareSharePromiseRef.current?.key === downloadKey) {
+        prepareSharePromiseRef.current = null;
+      }
+    };
+  }, [downloadKey, open, shouldUseWebShare]);
 
   useEffect(() => {
     if (zoomScale === MIN_ZOOM) {
@@ -198,6 +509,97 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
   const resetZoom = () => setZoomScale(MIN_ZOOM);
   const handleZoomIn = () => updateZoom(zoomScale + ZOOM_STEP);
   const handleZoomOut = () => updateZoom(zoomScale - ZOOM_STEP);
+  const fallbackDownload = (target: DownloadTarget, fetchedFile?: File) => {
+    if (target.isDirect) {
+      downloadFileFromUrl(target.url, fetchedFile?.name ?? target.filename);
+      return;
+    }
+    if (fetchedFile) {
+      const objectUrl = URL.createObjectURL(fetchedFile);
+      downloadFileFromUrl(objectUrl, fetchedFile.name);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), BLOB_URL_REVOKE_DELAY_MS);
+      return;
+    }
+    const opened = window.open(target.url, "_blank", "noopener,noreferrer");
+    if (!opened) {
+      showErrorToast(t("common.error-occurred"));
+    }
+  };
+
+  const handleDownload = async () => {
+    if (!downloadTarget || downloadingItemId === downloadTarget.itemId) {
+      return;
+    }
+    const target = downloadTarget;
+    const key = `${target.itemId}\0${target.url}`;
+
+    if (shouldUseWebShare) {
+      let preparedFile = preparedShareFileRef.current?.key === key ? preparedShareFileRef.current.file : null;
+      if (!preparedFile && target.parsedUrl.protocol === "data:") {
+        try {
+          preparedFile = buildImageFile(dataUrlToBlob(target.url), target);
+          preparedShareFileRef.current = { key, file: preparedFile };
+        } catch {
+          preparedFile = null;
+        }
+      }
+
+      if (preparedFile) {
+        if (canShareImageFile(preparedFile)) {
+          try {
+            // Pass only `files` so iOS presents the single-image "Save Image" action to Photos.
+            await navigator.share({ files: [preparedFile] });
+            return;
+          } catch (error) {
+            if (isShareAbortError(error)) {
+              return;
+            }
+          }
+        }
+        fallbackDownload(target, preparedFile);
+        return;
+      }
+
+      setDownloadingItemId(target.itemId);
+      try {
+        const pendingPromise = prepareSharePromiseRef.current?.key === key ? prepareSharePromiseRef.current.promise : null;
+        const file = (pendingPromise ? await pendingPromise : null) ?? (await loadImageFile(target));
+        preparedShareFileRef.current = { key, file };
+
+        if (canShareImageFile(file)) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (error) {
+            if (isShareAbortError(error)) {
+              return;
+            }
+          }
+        }
+        fallbackDownload(target, file);
+      } catch {
+        fallbackDownload(target);
+      } finally {
+        setDownloadingItemId((current) => (current === target.itemId ? null : current));
+      }
+      return;
+    }
+
+    if (target.isDirect) {
+      downloadFileFromUrl(target.url, target.filename);
+      return;
+    }
+
+    setDownloadingItemId(target.itemId);
+    try {
+      const file = await loadImageFile(target);
+      fallbackDownload(target, file);
+    } catch {
+      fallbackDownload(target);
+    } finally {
+      setDownloadingItemId((current) => (current === target.itemId ? null : current));
+    }
+  };
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
     if (isImagePreview) {
       event.preventDefault();
@@ -567,7 +969,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
             </div>
           </div>
 
-          {isImagePreview && (
+          {showPhotoBottomBar && (
             <div
               className={cn(
                 "absolute inset-x-0 bottom-0 z-30 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-4 sm:px-3 sm:pb-3 sm:pt-6",
@@ -594,13 +996,29 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
                     <div className="mx-0.5 h-5 w-px bg-mu-line sm:mx-1" />
                   </>
                 )}
-                <Button aria-label={t("map.zoom-out")} onClick={handleZoomOut} disabled={zoomScale === MIN_ZOOM} icon={<ZoomOut />} />
-                <div className="min-w-10 px-1 text-center mu-label-sm tabular-nums text-mu-text-secondary sm:min-w-12 sm:px-2">
-                  {zoomPercent}%
-                </div>
-                <Button aria-label={t("map.zoom-in")} onClick={handleZoomIn} disabled={zoomScale === MAX_ZOOM} icon={<ZoomIn />} />
-                <div className="mx-0.5 h-5 w-px bg-mu-line sm:mx-1" />
-                <Button aria-label={t("attachment-preview.reset-zoom")} onClick={resetZoom} disabled={!isZoomed} icon={<RotateCcw />} />
+                {isImagePreview && (
+                  <>
+                    <Button aria-label={t("map.zoom-out")} onClick={handleZoomOut} disabled={zoomScale === MIN_ZOOM} icon={<ZoomOut />} />
+                    <div className="min-w-10 px-1 text-center mu-label-sm tabular-nums text-mu-text-secondary sm:min-w-12 sm:px-2">
+                      {zoomPercent}%
+                    </div>
+                    <Button aria-label={t("map.zoom-in")} onClick={handleZoomIn} disabled={zoomScale === MAX_ZOOM} icon={<ZoomIn />} />
+                    <Button aria-label={t("attachment-preview.reset-zoom")} onClick={resetZoom} disabled={!isZoomed} icon={<RotateCcw />} />
+                  </>
+                )}
+                {downloadTarget && (
+                  <>
+                    {isImagePreview && <div className="mx-0.5 h-5 w-px bg-mu-line sm:mx-1" />}
+                    <Button
+                      aria-label={downloadAriaLabel}
+                      title={t("common.download")}
+                      onClick={() => void handleDownload()}
+                      loading={isDownloading}
+                      loadingLabel={downloadAriaLabel}
+                      icon={<Download />}
+                    />
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -625,7 +1043,7 @@ function PreviewImageDialog({ open, onOpenChange, imgUrls = [], items, initialIn
             </>
           )}
 
-          {hasMultiple && !sm && !isImagePreview && !showDetails && (
+          {hasMultiple && !sm && !showPhotoBottomBar && !showDetails && (
             <div className="absolute inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6">
               <div
                 data-theme="dark"

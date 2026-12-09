@@ -4,11 +4,15 @@ import { useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PreviewImageDialog from "@/components/PreviewImageDialog";
+import { toast } from "@/lib/toast";
 import {
   AttachmentSchema,
   MediaCaptureTimeSchema,
   MediaLocationSchema,
   MediaMetadataSchema,
+  MotionMediaFamily,
+  MotionMediaRole,
+  MotionMediaSchema,
   PhotoMetadataSchema,
 } from "@/types/proto/api/attachment_service_pb";
 import english from "../src/locales/en.json";
@@ -891,5 +895,400 @@ describe("<PreviewImageDialog>", () => {
     });
     await waitFor(() => expect(screen.queryByAltText("Preview image 1 of 1")).not.toBeInTheDocument());
     expect(screen.getByText("Memo detail page")).toBeInTheDocument();
+  });
+
+  it("downloads a same-origin image directly on desktop even when Web Share exists", () => {
+    const clickedAnchors: Array<{ href: string; download: string; isConnected: boolean }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download, isConnected: this.isConnected });
+    });
+    const shareSpy = vi.fn().mockResolvedValue(undefined);
+    const canShareSpy = vi.fn(() => true);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
+
+    try {
+      render(
+        <PreviewImageDialog
+          open
+          onOpenChange={vi.fn()}
+          items={[{ id: "image-1", kind: "image", sourceUrl: "/file/attachments/1/photo.jpg", filename: "photo.jpg" }]}
+        />,
+      );
+
+      const downloadButton = screen.getByRole("button", { name: "Download photo.jpg" });
+      expect(downloadButton).toHaveAttribute("title", "Download");
+
+      fireEvent.click(downloadButton);
+
+      expect(clickedAnchors).toEqual([{ href: "/file/attachments/1/photo.jpg", download: "photo.jpg", isConnected: true }]);
+      expect(shareSpy).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(navigator, "share");
+      Reflect.deleteProperty(navigator, "canShare");
+    }
+  });
+
+  it("prepares the image file on touch devices and calls navigator.share synchronously with only files", async () => {
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })) as typeof window.matchMedia;
+
+    const shareSpy = vi.fn().mockResolvedValue(undefined);
+    const canShareSpy = vi.fn(() => true);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(new Blob(["jpeg-bytes"]), { status: 200, headers: { "Content-Type": "image/jpeg" } }));
+
+    try {
+      render(
+        <PreviewImageDialog
+          open
+          onOpenChange={vi.fn()}
+          items={[{ id: "image-1", kind: "image", sourceUrl: "/file/attachments/1/photo.jpg", filename: "photo.jpg" }]}
+        />,
+      );
+
+      await waitFor(() => expect(fetchSpy).toHaveBeenCalledTimes(1));
+      // Allow the prefetch response.blob() microtask to finish before tapping.
+      await act(async () => {
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      fireEvent.click(screen.getByRole("button", { name: "Download photo.jpg" }));
+
+      // Synchronous call right on click preserves iOS Safari's user gesture without any preceding await.
+      expect(shareSpy).toHaveBeenCalledTimes(1);
+      const [payload] = shareSpy.mock.calls[0] as [ShareData];
+      expect(Object.keys(payload)).toEqual(["files"]);
+      expect(payload.files).toHaveLength(1);
+      expect(payload.files?.[0]).toBeInstanceOf(File);
+      expect(payload.files?.[0]?.name).toBe("photo.jpg");
+      expect(payload.files?.[0]?.type).toBe("image/jpeg");
+      expect(clickedAnchors).toEqual([]);
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      Reflect.deleteProperty(navigator, "share");
+      Reflect.deleteProperty(navigator, "canShare");
+    }
+  });
+
+  it("does not fall back to browser download when the user cancels the native share sheet", async () => {
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+    const toastSpy = vi.spyOn(toast, "add").mockImplementation(() => "");
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })) as typeof window.matchMedia;
+
+    const shareSpy = vi.fn().mockRejectedValue(new DOMException("Share canceled", "AbortError"));
+    const canShareSpy = vi.fn(() => true);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(new Blob(["png-bytes"]), { status: 200, headers: { "Content-Type": "image/png" } }),
+    );
+
+    try {
+      render(
+        <PreviewImageDialog
+          open
+          onOpenChange={vi.fn()}
+          items={[{ id: "image-1", kind: "image", sourceUrl: "/file/attachments/1/photo.png", filename: "photo.png" }]}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Download photo.png" }));
+
+      await waitFor(() => expect(shareSpy).toHaveBeenCalledTimes(1));
+      expect(clickedAnchors).toEqual([]);
+      expect(toastSpy).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      Reflect.deleteProperty(navigator, "share");
+      Reflect.deleteProperty(navigator, "canShare");
+    }
+  });
+
+  it("falls back to direct download on touch devices when canShare rejects the image file", async () => {
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })) as typeof window.matchMedia;
+
+    const shareSpy = vi.fn();
+    const canShareSpy = vi.fn(() => false);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
+
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(new Blob(["svg-bytes"]), { status: 200, headers: { "Content-Type": "image/svg+xml" } }),
+    );
+
+    try {
+      render(
+        <PreviewImageDialog
+          open
+          onOpenChange={vi.fn()}
+          items={[{ id: "image-1", kind: "image", sourceUrl: "/file/attachments/1/icon.svg", filename: "icon.svg" }]}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Download icon.svg" }));
+
+      await waitFor(() => expect(clickedAnchors).toEqual([{ href: "/file/attachments/1/icon.svg", download: "icon.svg" }]));
+      expect(shareSpy).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      Reflect.deleteProperty(navigator, "share");
+      Reflect.deleteProperty(navigator, "canShare");
+    }
+  });
+
+  it("shares the full-resolution original attachment on touch devices for motion photos", async () => {
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = vi.fn((query: string) => ({
+      matches: query === "(pointer: coarse)",
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })) as typeof window.matchMedia;
+
+    const shareSpy = vi.fn().mockResolvedValue(undefined);
+    const canShareSpy = vi.fn(() => true);
+    Object.defineProperty(navigator, "share", { value: shareSpy, configurable: true });
+    Object.defineProperty(navigator, "canShare", { value: canShareSpy, configurable: true });
+
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(new Blob(["heic-bytes"]), { status: 200, headers: { "Content-Type": "image/heic" } }));
+
+    const stillAttachment = create(AttachmentSchema, {
+      name: "attachments/live-still",
+      filename: "IMG_0001.HEIC",
+      type: "image/heic",
+      motionMedia: create(MotionMediaSchema, {
+        family: MotionMediaFamily.APPLE_LIVE_PHOTO,
+        role: MotionMediaRole.STILL,
+        groupId: "group-1",
+      }),
+    });
+
+    try {
+      render(
+        <PreviewImageDialog
+          open
+          onOpenChange={vi.fn()}
+          items={[
+            {
+              id: "group-1",
+              kind: "motion",
+              posterUrl: "/file/attachments/live-still/IMG_0001.HEIC?thumbnail=true",
+              motionUrl: "/file/attachments/live-video/IMG_0001.MOV",
+              filename: "IMG_0001.HEIC",
+              attachments: [stillAttachment],
+            },
+          ]}
+        />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Download IMG_0001.HEIC" }));
+
+      await waitFor(() => expect(shareSpy).toHaveBeenCalledTimes(1));
+      expect(fetchSpy).toHaveBeenCalledWith(
+        `${window.location.origin}/file/attachments/live-still/IMG_0001.HEIC`,
+        expect.objectContaining({ credentials: "same-origin" }),
+      );
+      const [payload] = shareSpy.mock.calls[0] as [ShareData];
+      expect(payload.files?.[0]?.name).toBe("IMG_0001.HEIC");
+      expect(payload.files?.[0]?.type).toBe("image/heic");
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      Reflect.deleteProperty(navigator, "share");
+      Reflect.deleteProperty(navigator, "canShare");
+    }
+  });
+
+  it("derives a filename from the URL or data URI when only the generic Image name is provided", () => {
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+
+    const { rerender } = render(<PreviewImageDialog open onOpenChange={vi.fn()} imgUrls={["/file/attachments/1/sunset%20beach.webp"]} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Download sunset beach.webp" }));
+    expect(clickedAnchors).toEqual([{ href: "/file/attachments/1/sunset%20beach.webp", download: "sunset beach.webp" }]);
+
+    rerender(<PreviewImageDialog open onOpenChange={vi.fn()} imgUrls={["data:image/png;base64,iVBORw0KGgo="]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Download" }));
+    expect(clickedAnchors[1]).toEqual({ href: "data:image/png;base64,iVBORw0KGgo=", download: "image.png" });
+  });
+
+  it("fetches cross-origin images as a blob to trigger a real download", async () => {
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(new Blob(["img"], { type: "image/webp" }), { status: 200, headers: { "Content-Type": "image/webp" } }),
+      );
+    const createObjectUrlSpy = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:https://example.local/downloaded-image");
+    const revokeObjectUrlSpy = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[{ id: "ext-1", kind: "image", sourceUrl: "https://cdn.example.com/media?id=42", filename: "Vacation" }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Download Vacation" }));
+
+    await waitFor(() => expect(clickedAnchors).toHaveLength(1));
+    expect(fetchSpy).toHaveBeenCalledWith("https://cdn.example.com/media?id=42", {});
+    expect(createObjectUrlSpy).toHaveBeenCalledTimes(1);
+    expect(clickedAnchors[0]).toEqual({
+      href: "blob:https://example.local/downloaded-image",
+      download: "Vacation.webp",
+    });
+    expect(revokeObjectUrlSpy).not.toHaveBeenCalled();
+  });
+
+  it("falls back to opening a cross-origin image in a new tab when CORS fetch fails, and reports blocked popups", async () => {
+    vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("Failed to fetch"));
+    const openSpy = vi.spyOn(window, "open").mockReturnValue({} as Window);
+    const toastSpy = vi.spyOn(toast, "add").mockImplementation(() => "");
+
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[{ id: "ext-2", kind: "image", sourceUrl: "https://cdn.example.com/photo.png", filename: "photo.png" }]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Download photo.png" }));
+
+    await waitFor(() => expect(openSpy).toHaveBeenCalledWith("https://cdn.example.com/photo.png", "_blank", "noopener,noreferrer"));
+    expect(toastSpy).not.toHaveBeenCalled();
+
+    openSpy.mockReturnValueOnce(null);
+    fireEvent.click(screen.getByRole("button", { name: "Download photo.png" }));
+
+    await waitFor(() => expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ type: "danger" })));
+  });
+
+  it("downloads the original attachment instead of the thumbnail for motion photos", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const clickedAnchors: Array<{ href: string; download: string }> = [];
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      clickedAnchors.push({ href: this.getAttribute("href") ?? "", download: this.download });
+    });
+
+    const stillAttachment = create(AttachmentSchema, {
+      name: "attachments/live-still",
+      filename: "IMG_0001.HEIC",
+      type: "image/heic",
+      motionMedia: create(MotionMediaSchema, {
+        family: MotionMediaFamily.APPLE_LIVE_PHOTO,
+        role: MotionMediaRole.STILL,
+        groupId: "group-1",
+      }),
+    });
+
+    render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[
+          {
+            id: "group-1",
+            kind: "motion",
+            posterUrl: "/file/attachments/live-still/IMG_0001.HEIC?thumbnail=true",
+            motionUrl: "/file/attachments/live-video/IMG_0001.MOV",
+            filename: "IMG_0001.HEIC",
+            attachments: [stillAttachment],
+          },
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Download IMG_0001.HEIC" }));
+
+    expect(clickedAnchors).toEqual([
+      {
+        href: `${window.location.origin}/file/attachments/live-still/IMG_0001.HEIC`,
+        download: "IMG_0001.HEIC",
+      },
+    ]);
+  });
+
+  it("does not show the bottom download button for videos or unsafe URLs", () => {
+    const { rerender } = render(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[{ id: "video-1", kind: "video", sourceUrl: "/video.mp4", posterUrl: "/poster.jpg", filename: "video.mp4" }]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /download/i })).not.toBeInTheDocument();
+
+    rerender(
+      <PreviewImageDialog
+        open
+        onOpenChange={vi.fn()}
+        items={[{ id: "bad-1", kind: "image", sourceUrl: "javascript:alert(1)", filename: "evil.png" }]}
+      />,
+    );
+
+    expect(screen.queryByRole("button", { name: /download/i })).not.toBeInTheDocument();
   });
 });
